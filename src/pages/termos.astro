@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/siteConfig';
+import { countByEditoria } from '../utils/news';
+
+const allNoticias = await getCollection('noticias');
+const counts = { todas: allNoticias.length, ...countByEditoria(allNoticias) };
+---
+
+<BaseLayout
+  title="Termos de Uso"
+  description={`Termos e condições gerais de uso do portal ${siteConfig.name}.`}
+  canonicalPath="/termos"
+  counts={counts}
+>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <p class="text-xs font-mono uppercase tracking-widest text-sky-700 dark:text-sky-400 mb-2">
+      Jurídico
+    </p>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+      Termos de Uso
+    </h1>
+
+    <div class="mt-8 space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed">
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          1. Aceitação dos Termos
+        </h2>
+        <p>
+          Ao acessar e utilizar o portal <strong>{siteConfig.name}</strong>, você concorda com estes Termos de Uso e com a nossa{' '}
+          <a href="/privacidade" class="text-sky-700 dark:text-sky-400 hover:underline">
+            Política de Privacidade
+          </a>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          2. Natureza informativa do conteúdo
+        </h2>
+        <p>
+          Todos os briefings, análises e sínteses publicados nas editorias de Mercados & Bolsas, IA, Tecnologia, Cibersegurança, Geopolítica, Mundo e Esportes têm caráter estritamente informativo e jornalístico. Nenhuma publicação constitui recomendação de investimento, consultoria financeira, jurídica ou de segurança cibernética.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          3. Links para sites externos
+        </h2>
+        <p>
+          Nossas matérias contêm links externos para os veículos internacionais originais. O {siteConfig.name} não controla e não se responsabiliza pelo conteúdo, disponibilidade ou políticas de privacidade de sites de terceiros.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          4. Propriedade intelectual
+        </h2>
+        <p>
+          Os textos originais em português, a identidade visual, os elementos gráficos e a organização editorial deste portal pertencem ao {siteConfig.publisherName}. É permitido compartilhar links e citar trechos breves com atribuição clara e link para a página original.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

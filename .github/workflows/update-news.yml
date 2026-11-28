@@ -1,0 +1,49 @@
+name: Atualizar Notícias (RSS + Gemini)
+
+on:
+  schedule:
+    # Executa automaticamente a cada 2 horas
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Coletar RSS e gerar briefings com Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          MAX_NEWS_PER_RUN: ${{ vars.MAX_NEWS_PER_RUN || '10' }}
+        run: npm run fetch-news
+
+      - name: Verificar build estático do Astro
+        run: npm run build
+
+      - name: Commitar novas matérias (dispara deploy na Cloudflare Pages)
+        run: |
+          git config user.name "Pulso Global Bot"
+          git config user.email "bot@pulsoglobal.com.br"
+          git add src/content/noticias/
+          if git diff --staged --quiet; then
+            echo "Nenhuma nova notícia para commitar."
+          else
+            git commit -m "chore(noticias): atualização automática de briefings $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi

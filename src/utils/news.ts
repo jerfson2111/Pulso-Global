@@ -1,0 +1,131 @@
+import type { CollectionEntry } from 'astro:content';
+import { EDITORIA_MAP, type EditoriaSlug } from '../config/siteConfig';
+
+export type NoticiaEntry = CollectionEntry<'noticias'>;
+
+/**
+ * Ordena notícias por data de publicação decrescente (mais recentes primeiro).
+ */
+export function sortNoticias(noticias: NoticiaEntry[]): NoticiaEntry[] {
+  return [...noticias].sort(
+    (a, b) =>
+      b.data.data_publicacao.getTime() - a.data.data_publicacao.getTime()
+  );
+}
+
+/**
+ * Seleciona a notícia Hero principal e as 3 secundárias de maior impacto/recentes.
+ */
+export function selectHeroNoticias(noticias: NoticiaEntry[]): {
+  principal: NoticiaEntry | null;
+  secundarias: NoticiaEntry[];
+} {
+  const sorted = sortNoticias(noticias);
+  if (sorted.length === 0) {
+    return { principal: null, secundarias: [] };
+  }
+
+  // Prioriza destaque=true ou impacto=urgente para a capa principal
+  const principal =
+    sorted.find((n) => n.data.destaque && n.data.impacto === 'urgente') ||
+    sorted.find((n) => n.data.destaque) ||
+    sorted.find((n) => n.data.impacto === 'urgente') ||
+    sorted[0];
+
+  const restantes = sorted.filter((n) => n.id !== principal.id);
+
+  // Tenta diversificar editorias nas 3 secundárias
+  const secundarias: NoticiaEntry[] = [];
+  const usedEditorias = new Set<EditoriaSlug>([principal.data.editoria]);
+
+  for (const item of restantes) {
+    if (secundarias.length >= 3) break;
+    if (!usedEditorias.has(item.data.editoria)) {
+      secundarias.push(item);
+      usedEditorias.add(item.data.editoria);
+    }
+  }
+
+  for (const item of restantes) {
+    if (secundarias.length >= 3) break;
+    if (!secundarias.includes(item)) {
+      secundarias.push(item);
+    }
+  }
+
+  return { principal, secundarias };
+}
+
+/**
+ * Formata data relativa em PT-BR (ex: "Há 2 h", "Há 1 dia", "28 nov 2026").
+ */
+export function formatRelativeDate(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMin / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMin < 1) return 'Agora mesmo';
+  if (diffMin < 60) return `Há ${diffMin} min`;
+  if (diffHours < 24) return `Há ${diffHours} h`;
+  if (diffDays === 1) return 'Ontem';
+  if (diffDays <= 6) return `Há ${diffDays} dias`;
+
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
+/**
+ * Formata data completa para páginas de notícia e metadados.
+ */
+export function formatFullDate(date: Date): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  }).format(date);
+}
+
+/**
+ * Quebra texto longo em parágrafos limpos.
+ */
+export function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Conta quantas notícias existem por editoria.
+ */
+export function countByEditoria(
+  noticias: NoticiaEntry[]
+): Record<EditoriaSlug, number> {
+  const counts: Record<EditoriaSlug, number> = {
+    ia: 0,
+    tecnologia: 0,
+    ciberseguranca: 0,
+    mercados: 0,
+    geopolitica: 0,
+    mundo: 0,
+    esportes: 0,
+  };
+  for (const n of noticias) {
+    if (n.data.editoria in counts) {
+      counts[n.data.editoria]++;
+    }
+  }
+  return counts;
+}
+
+export function getEditoriaConfig(slug: EditoriaSlug) {
+  return EDITORIA_MAP[slug];
+}

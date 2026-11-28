@@ -1,0 +1,143 @@
+---
+import '../styles/global.css';
+import { siteConfig, type EditoriaSlug } from '../config/siteConfig';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  section?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  isHome?: boolean;
+  activeTab?: 'todas' | EditoriaSlug;
+  counts?: {
+    todas: number;
+  } & Partial<Record<EditoriaSlug, number>>;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  publishedTime,
+  section,
+  jsonLd,
+  isHome = false,
+  activeTab = 'todas',
+  counts,
+} = Astro.props;
+
+const fullTitle = title
+  ? `${title} | ${siteConfig.name}`
+  : `${siteConfig.name} — ${siteConfig.tagline}`;
+
+const baseUrl = (Astro.site?.toString() || siteConfig.url).replace(/\/$/, '');
+const canonicalUrl = `${baseUrl}${canonicalPath === '/' ? '' : canonicalPath}`;
+
+const defaultWebsiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteConfig.name,
+  url: baseUrl,
+  description: siteConfig.description,
+  inLanguage: siteConfig.lang,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${baseUrl}/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const structuredData = jsonLd || defaultWebsiteJsonLd;
+---
+
+<!doctype html>
+<html lang={siteConfig.lang} class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {/* SEO Técnico Essencial */}
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    {/* Open Graph */}
+    <meta property="og:locale" content={siteConfig.locale} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {
+      publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )
+    }
+    {section && <meta property="article:section" content={section} />}
+
+    {/* Twitter Cards */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={siteConfig.social.twitterHandle} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    {/* Tipografia Editorial (Google Fonts com swap para Core Web Vitals) */}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    {/* Google AdSense script carregado apenas quando ADS_ENABLED = true */}
+    {
+      siteConfig.ads.ADS_ENABLED && (
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.ads.ADSENSE_CLIENT_ID}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+
+    {/* Script anti-FOUC para Modo Claro/Escuro */}
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('pulso-theme');
+          const prefersDark = window.matchMedia(
+            '(prefers-color-scheme: dark)'
+          ).matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    {/* Schema JSON-LD */}
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(structuredData)}
+    />
+  </head>
+
+  <body class="min-h-screen flex flex-col">
+    <Header isHome={isHome} activeTab={activeTab} counts={counts} />
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

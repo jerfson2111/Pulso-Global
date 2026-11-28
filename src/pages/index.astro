@@ -1,0 +1,531 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialCover from '../components/EditorialCover.astro';
+import NewsCard from '../components/NewsCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import NewsletterBox from '../components/NewsletterBox.astro';
+import {
+  EDITORIAS,
+  EDITORIA_MAP,
+  IMPACT_CONFIG,
+  siteConfig,
+} from '../config/siteConfig';
+import {
+  countByEditoria,
+  formatRelativeDate,
+  selectHeroNoticias,
+  sortNoticias,
+} from '../utils/news';
+
+const allNoticias = sortNoticias(await getCollection('noticias'));
+const countsByEd = countByEditoria(allNoticias);
+const counts = {
+  todas: allNoticias.length,
+  ...countsByEd,
+};
+
+const { principal, secundarias } = selectHeroNoticias(allNoticias);
+
+const editoriaMetaJson = JSON.stringify(
+  EDITORIAS.reduce(
+    (acc, ed) => {
+      acc[ed.slug] = {
+        nome: ed.nome,
+        nomeCurto: ed.nomeCurto,
+        descricao: ed.descricao,
+        href: `/editoria/${ed.slug}`,
+      };
+      return acc;
+    },
+    {} as Record<
+      string,
+      { nome: string; nomeCurto: string; descricao: string; href: string }
+    >
+  )
+);
+---
+
+<BaseLayout isHome={true} activeTab="todas" counts={counts}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    {/* Slot de anúncio topo (ativo apenas quando ADS_ENABLED = true) */}
+    <AdSlot
+      slotId={siteConfig.ads.slots.topBanner}
+      format="horizontal"
+      class="mt-0 mb-6"
+    />
+
+    {/* Seção Hero (visível na aba "Todas" quando não há busca ativa) */}
+    {
+      principal && (
+        <section id="hero-section" aria-label="Destaques Principais" class="mb-10">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse" />
+              <h1 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-900 dark:text-slate-100">
+                Destaques do Dia
+              </h1>
+            </div>
+            <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+              Curadoria internacional em tempo real • PT-BR
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+            {/* Destaque Principal (7 colunas) */}
+            <article class="lg:col-span-7 group flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 overflow-hidden shadow-xs hover:shadow-md transition-all">
+              <a
+                href={`/noticia/${principal.id}`}
+                class="block overflow-hidden"
+                aria-label={principal.data.titulo}
+              >
+                <div class="transition-transform duration-300 group-hover:scale-[1.02]">
+                  <EditorialCover
+                    editoria={principal.data.editoria}
+                    titulo={principal.data.titulo}
+                    fonteNome={principal.data.fonte_nome}
+                    imagemUrl={principal.data.imagem_url}
+                    imagemCredito={principal.data.imagem_credito}
+                    size="hero"
+                  />
+                </div>
+              </a>
+              <div class="p-5 sm:p-6 flex flex-col flex-1">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                  <a
+                    href={`/editoria/${principal.data.editoria}`}
+                    class:list={[
+                      'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded border',
+                      EDITORIA_MAP[principal.data.editoria].badgeClass,
+                    ]}
+                  >
+                    <span
+                      class:list={[
+                        'w-1.5 h-1.5 rounded-full',
+                        EDITORIA_MAP[principal.data.editoria].dotClass,
+                      ]}
+                    />
+                    {EDITORIA_MAP[principal.data.editoria].nomeCurto}
+                  </a>
+                  <span
+                    class:list={[
+                      'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded border',
+                      IMPACT_CONFIG[principal.data.impacto].className,
+                    ]}
+                  >
+                    {IMPACT_CONFIG[principal.data.impacto].pulse && (
+                      <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    )}
+                    {IMPACT_CONFIG[principal.data.impacto].label}
+                  </span>
+                </div>
+
+                <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
+                  <a href={`/noticia/${principal.id}`}>
+                    {principal.data.titulo}
+                  </a>
+                </h2>
+
+                <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed flex-1">
+                  {principal.data.resumo_curto}
+                </p>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span class="font-semibold text-slate-700 dark:text-slate-300">
+                    Fonte: {principal.data.fonte_nome}
+                  </span>
+                  <div class="flex items-center gap-2 whitespace-nowrap">
+                    <span>{principal.data.tempo_leitura} min</span>
+                    <span aria-hidden="true">•</span>
+                    <time datetime={principal.data.data_publicacao.toISOString()}>
+                      {formatRelativeDate(principal.data.data_publicacao)}
+                    </time>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            {/* 3 Notícias Secundárias de Alta Prioridade (5 colunas) */}
+            <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+              {secundarias.map((item) => {
+                const edCfg = EDITORIA_MAP[item.data.editoria];
+                const impCfg = IMPACT_CONFIG[item.data.impacto];
+                return (
+                  <article class="group flex-1 flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <a
+                          href={`/editoria/${item.data.editoria}`}
+                          class:list={[
+                            'inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded border',
+                            edCfg.badgeClass,
+                          ]}
+                        >
+                          <span
+                            class:list={['w-1.5 h-1.5 rounded-full', edCfg.dotClass]}
+                          />
+                          {edCfg.nomeCurto}
+                        </a>
+                        <span
+                          class:list={[
+                            'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border',
+                            impCfg.className,
+                          ]}
+                        >
+                          {impCfg.label}
+                        </span>
+                      </div>
+                      <h3 class="text-base font-bold leading-snug text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
+                        <a href={`/noticia/${item.id}`}>{item.data.titulo}</a>
+                      </h3>
+                      <p class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
+                        {item.data.resumo_curto}
+                      </p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                      <span class="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[50%]">
+                        {item.data.fonte_nome}
+                      </span>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <span>{item.data.tempo_leitura} min</span>
+                        <span aria-hidden="true">•</span>
+                        <time datetime={item.data.data_publicacao.toISOString()}>
+                          {formatRelativeDate(item.data.data_publicacao)}
+                        </time>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {/* Cabeçalho dinâmico do Feed controlado pelas Abas */}
+    <section aria-labelledby="feed-heading" class="pt-2">
+      <div
+        class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 mb-6 border-b border-slate-200 dark:border-slate-800"
+      >
+        <div>
+          <h2
+            id="feed-heading"
+            class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight"
+          >
+            Últimos Briefings
+          </h2>
+          <p
+            id="feed-subtitle"
+            class="mt-1 text-sm text-slate-600 dark:text-slate-400"
+          >
+            Todas as editorias em ordem cronológica • {allNoticias.length} matérias
+          </p>
+        </div>
+
+        <a
+          id="feed-editoria-link"
+          href="/editoria/ia"
+          class="hidden items-center gap-1.5 text-sm font-semibold text-sky-700 dark:text-sky-400 hover:underline shrink-0"
+        >
+          <span id="feed-editoria-link-text">Ver todas</span>
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+
+      {/* Grid Principal de Notícias (filtrado instantaneamente via abas + busca) */}
+      <div
+        id="news-feed-grid"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+      >
+        {
+          allNoticias.map((noticia, idx) => (
+            <>
+              <NewsCard noticia={noticia} />
+              {idx === 5 && (
+                <div class="md:col-span-2 lg:col-span-3 ad-in-feed-wrapper">
+                  <AdSlot
+                    slotId={siteConfig.ads.slots.inFeed}
+                    format="in-feed"
+                    class="my-1"
+                  />
+                </div>
+              )}
+            </>
+          ))
+        }
+      </div>
+
+      {/* Estado vazio para busca sem resultados */}
+      <div
+        id="feed-empty-state"
+        class="hidden text-center py-14 px-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50"
+      >
+        <p class="text-base font-semibold text-slate-800 dark:text-slate-200">
+          Nenhuma notícia encontrada para esse filtro.
+        </p>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Tente limpar a busca ou selecionar outra aba de editoria.
+        </p>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="mt-4 inline-flex items-center px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold cursor-pointer hover:opacity-90 transition-opacity"
+        >
+          Mostrar todas as notícias
+        </button>
+      </div>
+    </section>
+
+    {/* Bloco discreto de Newsletter Matinal */}
+    <NewsletterBox />
+
+    {/* Navegação rápida para páginas dedicadas de cada editoria (SEO + UX) */}
+    <section
+      aria-label="Explorar por editoria"
+      class="mt-10 pt-8 border-t border-slate-200 dark:border-slate-800"
+    >
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+        Páginas Dedicadas por Editoria
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {
+          EDITORIAS.map((ed) => (
+            <a
+              href={`/editoria/${ed.slug}`}
+              class="group flex items-start gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700 transition-all"
+            >
+              <span
+                class:list={[
+                  'mt-1.5 w-2.5 h-2.5 rounded-full shrink-0',
+                  ed.dotClass,
+                ]}
+              />
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
+                    {ed.nome}
+                  </h3>
+                  <span class="text-[11px] font-mono text-slate-400">
+                    ({countsByEd[ed.slug]})
+                  </span>
+                </div>
+                <p class="mt-1 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                  {ed.descricao}
+                </p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ editoriaMetaJson }}>
+  (function () {
+    const editoriaMeta = JSON.parse(editoriaMetaJson);
+    const tabs = Array.from(document.querySelectorAll('.editoria-tab'));
+    const cards = Array.from(document.querySelectorAll('.news-card-item'));
+    const heroSection = document.getElementById('hero-section');
+    const feedHeading = document.getElementById('feed-heading');
+    const feedSubtitle = document.getElementById('feed-subtitle');
+    const editoriaLink = document.getElementById('feed-editoria-link');
+    const editoriaLinkText = document.getElementById('feed-editoria-link-text');
+    const emptyState = document.getElementById('feed-empty-state');
+    const resetBtn = document.getElementById('reset-filters-btn');
+    const searchInput = document.getElementById('global-search-input');
+    const searchForm = document.getElementById('global-search-form');
+
+    const INACTIVE_CLASSES = [
+      'bg-white',
+      'dark:bg-slate-900',
+      'text-slate-700',
+      'dark:text-slate-300',
+      'border-slate-200',
+      'dark:border-slate-800',
+      'hover:border-slate-300',
+      'dark:hover:border-slate-700',
+    ];
+
+    let activeTab = 'todas';
+    let searchQuery = '';
+
+    function applyTabStyles() {
+      tabs.forEach(function (btn) {
+        const tabSlug = btn.getAttribute('data-tab');
+        const activeClasses = (btn.getAttribute('data-active-class') || '')
+          .split(' ')
+          .filter(Boolean);
+        const dot = btn.querySelector('.tab-dot');
+        const countBadge = btn.querySelector('.tab-count');
+        const isSelected = tabSlug === activeTab;
+
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+        if (isSelected) {
+          INACTIVE_CLASSES.forEach(function (c) {
+            btn.classList.remove(c);
+          });
+          activeClasses.forEach(function (c) {
+            btn.classList.add(c);
+          });
+          if (dot) dot.classList.add('bg-white');
+          if (countBadge) {
+            countBadge.className =
+              'tab-count text-[10px] font-mono px-1.5 rounded-full bg-white/20 text-current';
+          }
+        } else {
+          activeClasses.forEach(function (c) {
+            btn.classList.remove(c);
+          });
+          INACTIVE_CLASSES.forEach(function (c) {
+            btn.classList.add(c);
+          });
+          if (dot) dot.classList.remove('bg-white');
+          if (countBadge) {
+            countBadge.className =
+              'tab-count text-[10px] font-mono px-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          }
+        }
+      });
+    }
+
+    function applyFilter() {
+      const q = searchQuery.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach(function (card) {
+        const cardEd = card.getAttribute('data-editoria');
+        const cardSearch = card.getAttribute('data-search') || '';
+        const matchesTab = activeTab === 'todas' || cardEd === activeTab;
+        const matchesSearch = !q || cardSearch.includes(q);
+
+        if (matchesTab && matchesSearch) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      // Mostra Hero apenas na aba "Todas" e sem busca ativa
+      if (heroSection) {
+        if (activeTab === 'todas' && !q) {
+          heroSection.classList.remove('hidden');
+        } else {
+          heroSection.classList.add('hidden');
+        }
+      }
+
+      // Atualiza título, subtítulo e link dedicado da editoria
+      if (q) {
+        if (feedHeading)
+          feedHeading.textContent = `Resultados para "${searchQuery.trim()}"`;
+        if (feedSubtitle)
+          feedSubtitle.textContent = `${visibleCount} ${visibleCount === 1 ? 'notícia encontrada' : 'notícias encontradas'}${activeTab !== 'todas' && editoriaMeta[activeTab] ? ` em ${editoriaMeta[activeTab].nome}` : ''}`;
+        if (editoriaLink) {
+          editoriaLink.classList.add('hidden');
+          editoriaLink.classList.remove('inline-flex');
+        }
+      } else if (activeTab === 'todas') {
+        if (feedHeading) feedHeading.textContent = 'Últimos Briefings';
+        if (feedSubtitle)
+          feedSubtitle.textContent = `Todas as editorias em ordem cronológica • ${visibleCount} matérias`;
+        if (editoriaLink) {
+          editoriaLink.classList.add('hidden');
+          editoriaLink.classList.remove('inline-flex');
+        }
+      } else if (editoriaMeta[activeTab]) {
+        const meta = editoriaMeta[activeTab];
+        if (feedHeading) feedHeading.textContent = meta.nome;
+        if (feedSubtitle)
+          feedSubtitle.textContent = `${meta.descricao} (${visibleCount} ${visibleCount === 1 ? 'matéria' : 'matérias'})`;
+        if (editoriaLink && editoriaLinkText) {
+          editoriaLink.setAttribute('href', meta.href);
+          editoriaLinkText.textContent = `Ver todas de ${meta.nomeCurto}`;
+          editoriaLink.classList.remove('hidden');
+          editoriaLink.classList.add('inline-flex');
+        }
+      }
+
+      if (emptyState) {
+        if (visibleCount === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+        }
+      }
+    }
+
+    // Eventos de clique nas abas (troca instantânea sem reload)
+    tabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeTab = btn.getAttribute('data-tab') || 'todas';
+        applyTabStyles();
+        applyFilter();
+        btn.scrollIntoView({
+          behavior: 'smooth',
+          inline: 'center',
+          block: 'nearest',
+        });
+      });
+    });
+
+    // Busca instantânea na Home (impede reload do form)
+    if (searchForm) {
+      searchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (searchInput) {
+          searchQuery = searchInput.value;
+          applyFilter();
+        }
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        searchQuery = searchInput.value;
+        applyFilter();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        activeTab = 'todas';
+        searchQuery = '';
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        applyTabStyles();
+        applyFilter();
+      });
+    }
+
+    // Lê parâmetros ?q= ou ?aba= da URL ao chegar de páginas internas
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get('q');
+      const abaParam = params.get('aba');
+      if (abaParam && (abaParam === 'todas' || editoriaMeta[abaParam])) {
+        activeTab = abaParam;
+      }
+      if (qParam && searchInput) {
+        searchInput.value = qParam;
+        searchQuery = qParam;
+      }
+    } catch (e) {}
+
+    applyTabStyles();
+    applyFilter();
+  })();
+</script>

@@ -1,0 +1,68 @@
+---
+import { siteConfig } from '../config/siteConfig';
+
+interface Props {
+  slotId?: string;
+  format?: 'horizontal' | 'in-feed' | 'rectangle';
+  label?: string;
+  class?: string;
+}
+
+const {
+  slotId = siteConfig.ads.slots.inFeed,
+  format = 'horizontal',
+  label = 'Publicidade',
+  class: className = '',
+} = Astro.props;
+
+const adsEnabled = siteConfig.ads.ADS_ENABLED;
+
+// Alturas mínimas reservadas para evitar Cumulative Layout Shift (CLS) quando ativado
+const heightClass =
+  format === 'horizontal'
+    ? 'min-h-[90px] sm:min-h-[100px]'
+    : format === 'rectangle'
+      ? 'min-h-[250px]'
+      : 'min-h-[120px]';
+---
+
+{
+  adsEnabled ? (
+    <aside
+      aria-label={label}
+      data-ad-slot={slotId}
+      data-ad-format={format}
+      class:list={[
+        'w-full flex flex-col items-center justify-center rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-900/50 p-2 my-6 overflow-hidden',
+        heightClass,
+        className,
+      ]}
+    >
+      <span class="text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+        {label}
+      </span>
+      <ins
+        class="adsbygoogle block w-full"
+        style="display:block"
+        data-ad-client={siteConfig.ads.ADSENSE_CLIENT_ID}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {}
+      </script>
+    </aside>
+  ) : (
+    /* Slot estrutural pronto para ativação imediata via siteConfig.ads.ADS_ENABLED = true */
+    <div
+      class="hidden"
+      data-ad-ready="true"
+      data-ad-slot={slotId}
+      data-ad-format={format}
+      aria-hidden="true"
+    />
+  )
+}

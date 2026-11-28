@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/siteConfig';
+import { countByEditoria } from '../utils/news';
+
+const allNoticias = await getCollection('noticias');
+const counts = { todas: allNoticias.length, ...countByEditoria(allNoticias) };
+---
+
+<BaseLayout
+  title="Política Editorial e Uso de IA"
+  description={`Entenda como o ${siteConfig.name} realiza a curadoria de fontes internacionais, revisão assistida por IA e proteção de direitos autorais.`}
+  canonicalPath="/politica-editorial"
+  counts={counts}
+>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <p class="text-xs font-mono uppercase tracking-widest text-sky-700 dark:text-sky-400 mb-2">
+      Transparência Editorial
+    </p>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+      Política Editorial
+    </h1>
+    <p class="mt-4 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+      A transparência é um pilar central do <strong>{siteConfig.name}</strong>. Explicamos abertamente como selecionamos pautas internacionais, como utilizamos ferramentas de inteligência artificial como apoio de síntese e quais salvaguardas adotamos para manter rigor factual.
+    </p>
+
+    <div class="mt-8 space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed">
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          1. Seleção de fontes internacionais
+        </h2>
+        <p>
+          Nossa curadoria monitora feeds públicos (RSS) de veículos jornalísticos, publicações técnicas e esportivas reconhecidas internacionalmente, como BBC, BBC Sport, Motorsport.com, CNBC, MarketWatch, Wall Street Journal, TechCrunch, Ars Technica, The Verge, MIT Technology Review, BleepingComputer, The Hacker News e Krebs on Security.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          2. Uso responsável de Inteligência Artificial
+        </h2>
+        <p>
+          Utilizamos modelos de linguagem (Google Gemini) para auxiliar na tradução, classificação temática e elaboração inicial de briefings estruturados em português a partir das informações públicas dos feeds monitorados. Nosso pipeline aplica regras estritas anti-alucinação: o sistema é instruído a basear-se exclusivamente nos fatos presentes na fonte original, sem inventar números, datas, declarações ou estatísticas.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          3. Direitos autorais e crédito obrigatório
+        </h2>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>Crédito explícito:</strong> Toda matéria publicada exibe o nome do veículo original e um link direto para a reportagem na íntegra.
+          </li>
+          <li>
+            <strong>Proibição de scraping de imagens:</strong> Não copiamos fotografias ou ilustrações de terceiros. Utilizamos capas editoriais vetoriais geradas internamente ou, quando aplicável, imagens sob licença livre devidamente creditadas.
+          </li>
+          <li>
+            <strong>Respeito a paywalls:</strong> Não contornamos barreiras de assinatura nem reproduzimos reportagens integrais protegidas.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          4. Política de correções
+        </h2>
+        <p>
+          Caso identifique alguma imprecisão factual, erro de tradução ou link quebrado, entre em contato pelo e-mail{' '}
+          <a href={`mailto:${siteConfig.email}`} class="text-sky-700 dark:text-sky-400 font-semibold hover:underline">
+            {siteConfig.email}
+          </a>. Corrigimos eventuais falhas com agilidade e transparência.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

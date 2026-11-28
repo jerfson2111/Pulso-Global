@@ -1,0 +1,395 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialCover from '../../components/EditorialCover.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import {
+  EDITORIA_MAP,
+  IMPACT_CONFIG,
+  siteConfig,
+} from '../../config/siteConfig';
+import {
+  countByEditoria,
+  formatFullDate,
+  sortNoticias,
+  splitParagraphs,
+  type NoticiaEntry,
+} from '../../utils/news';
+
+export async function getStaticPaths() {
+  const allNoticias = sortNoticias(await getCollection('noticias'));
+  return allNoticias.map((noticia) => ({
+    params: { slug: noticia.id },
+    props: { noticia, allNoticias },
+  }));
+}
+
+interface Props {
+  noticia: NoticiaEntry;
+  allNoticias: NoticiaEntry[];
+}
+
+const { noticia, allNoticias } = Astro.props;
+const { data, id } = noticia;
+const editoriaCfg = EDITORIA_MAP[data.editoria];
+const impactCfg = IMPACT_CONFIG[data.impacto];
+
+const countsByEd = countByEditoria(allNoticias);
+const counts = {
+  todas: allNoticias.length,
+  ...countsByEd,
+};
+
+// 3 notícias relacionadas da mesma editoria (com fallback para outras se houver menos de 3)
+const sameEditoria = allNoticias.filter(
+  (n) => n.id !== id && n.data.editoria === data.editoria
+);
+const relatedNoticias = [
+  ...sameEditoria.slice(0, 3),
+  ...(sameEditoria.length < 3
+    ? allNoticias
+        .filter((n) => n.id !== id && n.data.editoria !== data.editoria)
+        .slice(0, 3 - sameEditoria.length)
+    : []),
+];
+
+const paragrafosAconteceu = splitParagraphs(data.o_que_aconteceu);
+const paragrafosImporta = splitParagraphs(data.por_que_importa);
+
+const baseUrl = (Astro.site?.toString() || siteConfig.url).replace(/\/$/, '');
+const articleUrl = `${baseUrl}/noticia/${id}`;
+
+// Schema JSON-LD NewsArticle + BreadcrumbList (SEO Técnico / Google Discover)
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': articleUrl,
+    },
+    headline: data.titulo,
+    description: data.resumo_curto,
+    articleSection: editoriaCfg.nome,
+    inLanguage: siteConfig.lang,
+    datePublished: data.data_publicacao.toISOString(),
+    dateModified: data.data_publicacao.toISOString(),
+    author: {
+      '@type': 'Organization',
+      name: `Redação ${siteConfig.name}`,
+      url: baseUrl,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: siteConfig.publisherName,
+      url: baseUrl,
+    },
+    isBasedOn: data.fonte_url,
+    keywords: [editoriaCfg.nome, data.fonte_nome, ...(data.tags || [])].join(
+      ', '
+    ),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Início',
+        item: baseUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: editoriaCfg.nome,
+        item: `${baseUrl}/editoria/${data.editoria}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: data.titulo,
+        item: articleUrl,
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={data.titulo}
+  description={data.resumo_curto}
+  canonicalPath={`/noticia/${id}`}
+  ogType="article"
+  publishedTime={data.data_publicacao.toISOString()}
+  section={editoriaCfg.nome}
+  jsonLd={jsonLd}
+  isHome={false}
+  activeTab={data.editoria}
+  counts={counts}
+>
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    {/* 1. Breadcrumb (Início > Editoria > Notícia) */}
+    <nav
+      aria-label="Breadcrumb"
+      class="mb-5 text-xs sm:text-sm text-slate-500 dark:text-slate-400"
+    >
+      <ol class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <li>
+          <a
+            href="/"
+            class="hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            Início
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a
+            href={`/editoria/${data.editoria}`}
+            class="hover:text-slate-900 dark:hover:text-white transition-colors font-medium"
+          >
+            {editoriaCfg.nome}
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-slate-800 dark:text-slate-200 truncate max-w-[220px] sm:max-w-md">
+          {data.titulo}
+        </li>
+      </ol>
+    </nav>
+
+    {/* Cabeçalho editorial */}
+    <header class="mb-6 sm:mb-8">
+      <div class="flex flex-wrap items-center gap-2 mb-3.5">
+        <a
+          href={`/editoria/${data.editoria}`}
+          class:list={[
+            'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded border',
+            editoriaCfg.badgeClass,
+          ]}
+        >
+          <span
+            class:list={['w-1.5 h-1.5 rounded-full', editoriaCfg.dotClass]}
+          />
+          {editoriaCfg.nome}
+        </a>
+
+        <span
+          class:list={[
+            'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded border',
+            impactCfg.className,
+          ]}
+        >
+          {impactCfg.pulse && (
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          )}
+          {impactCfg.label}
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
+        {data.titulo}
+      </h1>
+
+      <p class="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+        {data.subtitulo}
+      </p>
+
+      <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="font-semibold text-slate-800 dark:text-slate-200">
+            Redação {siteConfig.name}
+          </span>
+          <span aria-hidden="true">•</span>
+          <time datetime={data.data_publicacao.toISOString()}>
+            {formatFullDate(data.data_publicacao)}
+          </time>
+        </div>
+        <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
+          Leitura: {data.tempo_leitura} min
+        </span>
+      </div>
+    </header>
+
+    {/* 2. Capa editorial sem violação de direitos autorais */}
+    <figure class="mb-8 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xs">
+      <EditorialCover
+        editoria={data.editoria}
+        titulo={data.titulo}
+        fonteNome={data.fonte_nome}
+        imagemUrl={data.imagem_url}
+        imagemCredito={data.imagem_credito}
+        size="article"
+      />
+    </figure>
+
+    {/* 3. Quadro "Em 30 segundos" (3 bullet points objetivos) */}
+    <section
+      aria-labelledby="resumo-30s-heading"
+      class="mb-8 rounded-xl border-l-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 sm:p-6 shadow-xs"
+      style={`border-left-color: ${editoriaCfg.accentHex};`}
+    >
+      <div class="flex items-center gap-2 mb-3">
+        <svg
+          class="w-4 h-4 text-slate-700 dark:text-slate-300"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        <h2
+          id="resumo-30s-heading"
+          class="text-sm font-extrabold uppercase tracking-wider text-slate-900 dark:text-white"
+        >
+          Em 30 segundos
+        </h2>
+      </div>
+      <ul class="space-y-2.5 text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+        {
+          data.pontos_chave.map((ponto) => (
+            <li class="flex items-start gap-2.5">
+              <span
+                class="mt-2 w-1.5 h-1.5 rounded-full shrink-0"
+                style={`background-color: ${editoriaCfg.accentHex};`}
+              />
+              <span>{ponto}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* 4. Seção "O que aconteceu" */}
+    <section aria-labelledby="o-que-aconteceu-heading" class="mb-8">
+      <h2
+        id="o-que-aconteceu-heading"
+        class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-4"
+      >
+        O que aconteceu
+      </h2>
+      <div class="space-y-4 text-base sm:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-slate-200">
+        {paragrafosAconteceu.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    {/* Slot de anúncio no meio do artigo (AdSense) */}
+    <AdSlot
+      slotId={siteConfig.ads.slots.articleMid}
+      format="rectangle"
+      class="my-8"
+    />
+
+    {/* 5. Seção "Por que isso importa" */}
+    <section
+      aria-labelledby="por-que-importa-heading"
+      class="mb-10 rounded-xl bg-stone-100/90 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7"
+    >
+      <h2
+        id="por-que-importa-heading"
+        class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3.5"
+      >
+        Por que isso importa
+      </h2>
+      <div class="space-y-4 text-base sm:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-slate-200">
+        {paragrafosImporta.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    {/* 6. Bloco "Fonte Original e Transparência" */}
+    <section
+      aria-labelledby="fonte-original-heading"
+      class="mb-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 sm:p-6"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2
+            id="fonte-original-heading"
+            class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+          >
+            Fonte Original e Transparência
+          </h2>
+          <p class="mt-1 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Este briefing foi elaborado em português pela curadoria editorial do{' '}
+            <strong>{siteConfig.name}</strong> com base na cobertura original de{' '}
+            <strong>{data.fonte_nome}</strong>.
+          </p>
+        </div>
+
+        <a
+          href={data.fonte_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 font-semibold text-sm px-4 py-2.5 transition-colors"
+        >
+          <span>Ler na fonte ({data.fonte_nome})</span>
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    {/* Tags da matéria */}
+    {
+      data.tags && data.tags.length > 0 && (
+        <div class="mb-12 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
+            Temas:
+          </span>
+          {data.tags.map((tag) => (
+            <a
+              href={`/?q=${encodeURIComponent(tag)}`}
+              class="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            >
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </article>
+
+  {/* 7. Seção "Mais nesta editoria" (3 notícias relacionadas) */}
+  {
+    relatedNoticias.length > 0 && (
+      <section
+        aria-labelledby="mais-editoria-heading"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 border-t border-slate-200 dark:border-slate-800"
+      >
+        <div class="flex items-center justify-between gap-3 mb-6">
+          <h2
+            id="mais-editoria-heading"
+            class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white"
+          >
+            Mais em {editoriaCfg.nome}
+          </h2>
+          <a
+            href={`/editoria/${data.editoria}`}
+            class="text-sm font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+          >
+            Ver todas de {editoriaCfg.nomeCurto} →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          {relatedNoticias.map((rel) => (
+            <NewsCard noticia={rel} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,23 @@
+{
+  "name": "pulso-global",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Portal de notícias e inteligência global em PT-BR com curadoria editorial, Astro SSG e automação RSS + Gemini.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "fetch-news": "node scripts/fetch-news.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "@google/genai": "^1.0.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.7.0",
+    "dotenv": "^16.5.0",
+    "rss-parser": "^3.13.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

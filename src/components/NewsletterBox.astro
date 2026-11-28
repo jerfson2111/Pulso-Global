@@ -1,0 +1,87 @@
+---
+import { siteConfig } from '../config/siteConfig';
+---
+
+{
+  siteConfig.newsletter.enabled && (
+    <section
+      aria-labelledby="newsletter-heading"
+      class="my-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-6 sm:p-8 shadow-xs"
+    >
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-2">
+            <span class="w-2 h-2 rounded-full bg-sky-500" />
+            Newsletter Matinal • Gratuita
+          </div>
+          <h2
+            id="newsletter-heading"
+            class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight"
+          >
+            {siteConfig.newsletter.title}
+          </h2>
+          <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            {siteConfig.newsletter.subtitle}
+          </p>
+        </div>
+
+        <form
+          id="newsletter-form"
+          action={siteConfig.newsletter.actionUrl || '#'}
+          method={siteConfig.newsletter.actionUrl ? 'POST' : 'GET'}
+          class="w-full lg:w-auto lg:min-w-[360px]"
+        >
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <label for="newsletter-email" class="sr-only">
+              Seu melhor e-mail
+            </label>
+            <input
+              id="newsletter-email"
+              name="email"
+              type="email"
+              required
+              placeholder="voce@empresa.com.br"
+              autocomplete="email"
+              class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            <button
+              type="submit"
+              class="shrink-0 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-slate-950 font-semibold text-sm px-5 py-2.5 transition-colors cursor-pointer"
+            >
+              Assinar grátis
+            </button>
+          </div>
+          <p
+            id="newsletter-feedback"
+            class="mt-2 text-xs text-slate-500 dark:text-slate-400"
+          >
+            Sem spam. Cancele com um clique quando quiser.
+          </p>
+        </form>
+      </div>
+    </section>
+  )
+}
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('newsletter-form');
+    const feedback = document.getElementById('newsletter-feedback');
+    if (!form || !feedback) return;
+
+    const action = form.getAttribute('action');
+    if (!action || action === '#') {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const emailInput = document.getElementById('newsletter-email');
+        if (emailInput && emailInput.value) {
+          feedback.textContent =
+            'E-mail registrado! Assim que ativarmos o disparo matinal, você será um dos primeiros a receber.';
+          feedback.className =
+            'mt-2 text-xs font-medium text-emerald-600 dark:text-emerald-400';
+          emailInput.value = '';
+        }
+      });
+    }
+  })();
+</script>

@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EDITORIAS, siteConfig } from '../config/siteConfig';
+import { countByEditoria } from '../utils/news';
+
+const allNoticias = await getCollection('noticias');
+const counts = { todas: allNoticias.length, ...countByEditoria(allNoticias) };
+---
+
+<BaseLayout
+  title="Sobre o Portal"
+  description={`Conheça a missão editorial, a metodologia de curadoria global e o compromisso de transparência do ${siteConfig.name}.`}
+  canonicalPath="/sobre"
+  counts={counts}
+>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <p class="text-xs font-mono uppercase tracking-widest text-sky-700 dark:text-sky-400 mb-2">
+      Institucional
+    </p>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+      Sobre o {siteConfig.name}
+    </h1>
+    <p class="mt-4 text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+      O <strong>{siteConfig.name}</strong> é um portal brasileiro independente de curadoria editorial e inteligência global. Nossa missão é transformar o volume diário de notícias internacionais em briefings claros, objetivos e contextualizados em português do Brasil.
+    </p>
+
+    <div class="mt-8 space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed">
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          O que cobrimos
+        </h2>
+        <p class="mb-3">
+          Monitoramos continuamente grandes veículos e agências internacionais de referência para cobrir sete eixos estratégicos que movem a economia, a tecnologia, a sociedade e o esporte mundial:
+        </p>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+          {
+            EDITORIAS.map((ed) => (
+              <li class="flex items-start gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
+                <span class:list={['mt-1.5 w-2 h-2 rounded-full shrink-0', ed.dotClass]} />
+                <div>
+                  <a href={`/editoria/${ed.slug}`} class="font-bold text-slate-900 dark:text-white hover:underline">
+                    {ed.nome}
+                  </a>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{ed.descricao}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          Padrão editorial de valor
+        </h2>
+        <p>
+          Não republicamos textos integrais de terceiros nem utilizamos imagens protegidas por direitos autorais de agências externas. Cada matéria publicada no {siteConfig.name} traz uma síntese original estruturada em três camadas — <em>Em 30 segundos</em>, <em>O que aconteceu</em> e <em>Por que isso importa</em> — sempre creditando e linkando diretamente a reportagem original.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          Fale com a redação
+        </h2>
+        <p>
+          Sugestões de fontes, correções editoriais ou parcerias comerciais podem ser enviadas pela nossa{' '}
+          <a href="/contato" class="text-sky-700 dark:text-sky-400 font-semibold hover:underline">
+            página de contato
+          </a>{' '}
+          ou diretamente para{' '}
+          <a href={`mailto:${siteConfig.email}`} class="text-sky-700 dark:text-sky-400 font-semibold hover:underline">
+            {siteConfig.email}
+          </a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

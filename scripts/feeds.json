@@ -1,0 +1,92 @@
+[
+  {
+    "nome": "MIT Technology Review",
+    "url": "https://www.technologyreview.com/feed/",
+    "editoria_sugerida": "ia"
+  },
+  {
+    "nome": "TechCrunch AI",
+    "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "editoria_sugerida": "ia"
+  },
+  {
+    "nome": "TechCrunch",
+    "url": "https://techcrunch.com/feed/",
+    "editoria_sugerida": "tecnologia"
+  },
+  {
+    "nome": "Ars Technica",
+    "url": "https://feeds.arstechnica.com/arstechnica/index",
+    "editoria_sugerida": "tecnologia"
+  },
+  {
+    "nome": "The Verge",
+    "url": "https://www.theverge.com/rss/index.xml",
+    "editoria_sugerida": "tecnologia"
+  },
+  {
+    "nome": "BleepingComputer",
+    "url": "https://www.bleepingcomputer.com/feed/",
+    "editoria_sugerida": "ciberseguranca"
+  },
+  {
+    "nome": "The Hacker News",
+    "url": "https://feeds.feedburner.com/TheHackersNews",
+    "editoria_sugerida": "ciberseguranca"
+  },
+  {
+    "nome": "Krebs on Security",
+    "url": "https://krebsonsecurity.com/feed/",
+    "editoria_sugerida": "ciberseguranca"
+  },
+  {
+    "nome": "CNBC Markets",
+    "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258",
+    "editoria_sugerida": "mercados"
+  },
+  {
+    "nome": "MarketWatch",
+    "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+    "editoria_sugerida": "mercados"
+  },
+  {
+    "nome": "Wall Street Journal Markets",
+    "url": "https://feeds.a.dj.com/rss/RSSMarketsMain.xml",
+    "editoria_sugerida": "mercados"
+  },
+  {
+    "nome": "CNBC World",
+    "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362",
+    "editoria_sugerida": "geopolitica"
+  },
+  {
+    "nome": "Al Jazeera",
+    "url": "https://www.aljazeera.com/xml/rss/all.xml",
+    "editoria_sugerida": "geopolitica"
+  },
+  {
+    "nome": "BBC World",
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "editoria_sugerida": "mundo"
+  },
+  {
+    "nome": "BBC Sport Formula 1",
+    "url": "https://feeds.bbci.co.uk/sport/formula1/rss.xml",
+    "editoria_sugerida": "esportes"
+  },
+  {
+    "nome": "Motorsport.com F1",
+    "url": "https://www.motorsport.com/rss/f1/news/",
+    "editoria_sugerida": "esportes"
+  },
+  {
+    "nome": "Motorsport.com MotoGP",
+    "url": "https://www.motorsport.com/rss/motogp/news/",
+    "editoria_sugerida": "esportes"
+  },
+  {
+    "nome": "BBC Sport Football",
+    "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
+    "editoria_sugerida": "esportes"
+  }
+]

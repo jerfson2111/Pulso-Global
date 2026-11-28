@@ -1,0 +1,272 @@
+---
+import { EDITORIA_MAP, type EditoriaSlug } from '../config/siteConfig';
+
+interface Props {
+  editoria: EditoriaSlug;
+  titulo: string;
+  fonteNome?: string;
+  imagemUrl?: string;
+  imagemCredito?: string;
+  size?: 'hero' | 'card' | 'article';
+  class?: string;
+}
+
+const {
+  editoria,
+  titulo,
+  fonteNome,
+  imagemUrl,
+  imagemCredito,
+  size = 'card',
+  class: className = '',
+} = Astro.props;
+
+const cfg = EDITORIA_MAP[editoria];
+
+// Hash determinístico simples para variar sutilmente o grafismo SVG por matéria
+let hash = 0;
+for (let i = 0; i < titulo.length; i++) {
+  hash = (hash * 31 + titulo.charCodeAt(i)) % 10000;
+}
+const patternOffset = (hash % 40) - 20;
+const waveShift = (hash % 60) - 30;
+const uniqueId = `cover-${editoria}-${hash}`;
+
+const isLarge = size === 'hero' || size === 'article';
+---
+
+<div
+  class:list={[
+    'relative w-full overflow-hidden select-none cover-aspect bg-slate-900',
+    className,
+  ]}
+>
+  {
+    imagemUrl ? (
+      <>
+        <img
+          src={imagemUrl}
+          alt={titulo}
+          loading={size === 'hero' || size === 'article' ? 'eager' : 'lazy'}
+          decoding="async"
+          class="w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
+        {imagemCredito && (
+          <span class="absolute bottom-2 right-2.5 text-[10px] font-medium text-white/80 bg-slate-950/60 px-2 py-0.5 rounded backdrop-blur-xs">
+            Foto: {imagemCredito}
+          </span>
+        )}
+      </>
+    ) : (
+      <div
+        class="relative w-full h-full flex flex-col justify-between p-4 sm:p-5"
+        style={`background: radial-gradient(circle at ${75 + patternOffset / 2}% ${20 + patternOffset / 4}%, ${cfg.accentHex}44 0%, #0F172A 58%, #020617 100%);`}
+      >
+        {/* Camada SVG com grade estilo terminal financeiro e grafismos por editoria */}
+        <svg
+          class="absolute inset-0 w-full h-full pointer-events-none opacity-85"
+          viewBox="0 0 800 450"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <pattern
+              id={`grid-${uniqueId}`}
+              width="36"
+              height="36"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M 36 0 L 0 0 0 36"
+                fill="none"
+                stroke={cfg.accentSecondaryHex}
+                stroke-opacity="0.12"
+                stroke-width="1"
+              />
+            </pattern>
+            <linearGradient
+              id={`grad-${uniqueId}`}
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stop-color={cfg.accentHex} stop-opacity="0.45" />
+              <stop
+                offset="100%"
+                stop-color={cfg.accentSecondaryHex}
+                stop-opacity="0.05"
+              />
+            </linearGradient>
+          </defs>
+
+          <rect width="800" height="450" fill={`url(#grid-${uniqueId})`} />
+
+          {/* Grafismo específico por editoria */}
+          {editoria === 'ia' && (
+            <g stroke={cfg.accentSecondaryHex} stroke-opacity="0.32" fill="none">
+              <circle cx={600 + waveShift} cy="160" r="95" stroke-width="1.5" />
+              <circle cx={600 + waveShift} cy="160" r="145" stroke-dasharray="5 7" />
+              <circle cx={600 + waveShift} cy="160" r="42" fill={cfg.accentHex} fill-opacity="0.22" />
+              <path d={`M 450 320 L ${540 + waveShift} 210 L 720 120`} stroke-width="1.5" />
+              <circle cx="450" cy="320" r="5" fill={cfg.accentSecondaryHex} />
+              <circle cx="720" cy="120" r="5" fill={cfg.accentSecondaryHex} />
+            </g>
+          )}
+
+          {editoria === 'tecnologia' && (
+            <g stroke={cfg.accentSecondaryHex} stroke-opacity="0.3" fill="none">
+              <rect x={510 + waveShift} y="75" width="180" height="180" rx="18" stroke-width="1.5" />
+              <rect x={545 + waveShift} y="110" width="110" height="110" rx="10" fill={cfg.accentHex} fill-opacity="0.2" />
+              <path d="M 420 165 H 510 M 690 165 H 780 M 600 255 V 360" stroke-width="1.5" />
+              <circle cx="420" cy="165" r="4" fill={cfg.accentSecondaryHex} />
+            </g>
+          )}
+
+          {editoria === 'ciberseguranca' && (
+            <g stroke={cfg.accentSecondaryHex} stroke-opacity="0.32" fill="none">
+              <path
+                d={`M ${600 + waveShift} 75 L ${695 + waveShift} 115 V 205 C ${695 + waveShift} 275 ${645 + waveShift} 325 ${600 + waveShift} 350 C ${555 + waveShift} 325 ${505 + waveShift} 275 ${505 + waveShift} 205 V 115 Z`}
+                fill={cfg.accentHex}
+                fill-opacity="0.18"
+                stroke-width="2"
+              />
+              <path
+                d={`M ${560 + waveShift} 205 L ${590 + waveShift} 235 L ${648 + waveShift} 170`}
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </g>
+          )}
+
+          {editoria === 'mercados' && (
+            <g fill="none">
+              <path
+                d={`M 0 360 L 140 315 L 260 335 L 390 ${240 + patternOffset} L 520 265 L 650 ${160 + patternOffset} L 800 115`}
+                stroke={cfg.accentSecondaryHex}
+                stroke-width="3"
+                stroke-opacity="0.55"
+              />
+              <path
+                d={`M 0 360 L 140 315 L 260 335 L 390 ${240 + patternOffset} L 520 265 L 650 ${160 + patternOffset} L 800 115 V 450 H 0 Z`}
+                fill={`url(#grad-${uniqueId})`}
+              />
+              <line x1="0" y1="265" x2="800" y2="265" stroke={cfg.accentSecondaryHex} stroke-opacity="0.18" stroke-dasharray="4 6" />
+            </g>
+          )}
+
+          {editoria === 'geopolitica' && (
+            <g stroke={cfg.accentSecondaryHex} stroke-opacity="0.3" fill="none">
+              <circle cx={600 + waveShift} cy="215" r="135" stroke-width="1.5" />
+              <ellipse cx={600 + waveShift} cy="215" rx="68" ry="135" stroke-width="1.2" />
+              <ellipse cx={600 + waveShift} cy="215" rx="135" ry="48" stroke-width="1.2" />
+              <line x1={465 + waveShift} y1="215" x2={735 + waveShift} y2="215" stroke-width="1.2" />
+            </g>
+          )}
+
+          {editoria === 'mundo' && (
+            <g stroke={cfg.accentSecondaryHex} stroke-opacity="0.3" fill="none">
+              <circle cx={610 + waveShift} cy="200" r="120" stroke-width="1.5" />
+              <circle cx={610 + waveShift} cy="200" r="175" stroke-dasharray="3 8" />
+              <path d="M 410 340 Q 570 250 770 110" stroke-width="2" />
+              <circle cx={610 + waveShift} cy="200" r="6" fill={cfg.accentSecondaryHex} />
+            </g>
+          )}
+
+          {editoria === 'esportes' && (
+            <g stroke={cfg.accentSecondaryHex} stroke-opacity="0.35" fill="none">
+              <path d={`M 380 390 Q ${520 + waveShift} 260 790 120`} stroke-width="3" />
+              <path d={`M 410 420 Q ${550 + waveShift} 290 810 155`} stroke-width="1.5" stroke-dasharray="10 8" />
+              <circle cx={625 + waveShift} cy="175" r="85" stroke-width="1.5" fill={cfg.accentHex} fill-opacity="0.16" />
+              <circle cx={625 + waveShift} cy="175" r="45" stroke-width="1.2" stroke-dasharray="5 5" />
+            </g>
+          )}
+        </svg>
+
+        {/* Barra superior da capa editorial */}
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <span
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold uppercase tracking-wider text-white border border-white/15 backdrop-blur-xs"
+            style={`background-color: ${cfg.accentHex}CC;`}
+          >
+            {/* Ícone minimalista por editoria */}
+            {editoria === 'ia' && (
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+            )}
+            {editoria === 'tecnologia' && (
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <rect x="9" y="9" width="6" height="6" />
+              </svg>
+            )}
+            {editoria === 'ciberseguranca' && (
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            )}
+            {editoria === 'mercados' && (
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+            )}
+            {editoria === 'geopolitica' && (
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            )}
+            {editoria === 'mundo' && (
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20M12 2c3 3.5 3 16.5 0 20" />
+              </svg>
+            )}
+            {editoria === 'esportes' && (
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+            )}
+            {cfg.nomeCurto}
+          </span>
+
+          <span class="font-mono text-[10px] tracking-widest uppercase text-slate-300/80 bg-slate-950/45 px-2 py-0.5 rounded border border-white/10">
+            BRIEFING
+          </span>
+        </div>
+
+        {/* Rodapé da capa editorial */}
+        <div class="relative z-10 flex items-end justify-between gap-3">
+          <div class="max-w-[82%]">
+            {isLarge && (
+              <p class="text-[11px] font-mono uppercase tracking-wider text-slate-300/80 mb-1">
+                Pulso Global • Inteligência Editorial
+              </p>
+            )}
+            <div
+              class="h-1 w-14 rounded-full mb-1.5"
+              style={`background: linear-gradient(90deg, ${cfg.accentHex}, ${cfg.accentSecondaryHex});`}
+            />
+            {fonteNome && (
+              <p class="text-[11px] text-slate-300/90 font-medium truncate">
+                Curadoria via {fonteNome}
+              </p>
+            )}
+          </div>
+          <span class="font-mono text-[10px] text-slate-400/75 hidden sm:inline">
+            #{editoria.toUpperCase()}
+          </span>
+        </div>
+      </div>
+    )
+  }
+</div>

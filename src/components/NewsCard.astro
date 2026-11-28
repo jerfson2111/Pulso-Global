@@ -1,0 +1,113 @@
+---
+import {
+  EDITORIA_MAP,
+  IMPACT_CONFIG,
+} from '../config/siteConfig';
+import { formatRelativeDate, type NoticiaEntry } from '../utils/news';
+import EditorialCover from './EditorialCover.astro';
+
+interface Props {
+  noticia: NoticiaEntry;
+  showCover?: boolean;
+}
+
+const { noticia, showCover = true } = Astro.props;
+const { data, id } = noticia;
+const editoriaCfg = EDITORIA_MAP[data.editoria];
+const impactCfg = IMPACT_CONFIG[data.impacto];
+const relativeTime = formatRelativeDate(data.data_publicacao);
+
+// Texto indexado para busca instantânea no cliente
+const searchIndex = [
+  data.titulo,
+  data.subtitulo,
+  data.resumo_curto,
+  data.fonte_nome,
+  editoriaCfg.nome,
+  ...(data.tags || []),
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  class="news-card-item group flex flex-col h-full rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/75 overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"
+  data-editoria={data.editoria}
+  data-impacto={data.impacto}
+  data-search={searchIndex}
+>
+  {
+    showCover && (
+      <a
+        href={`/noticia/${id}`}
+        class="block overflow-hidden"
+        aria-label={data.titulo}
+      >
+        <div class="transition-transform duration-300 group-hover:scale-[1.02]">
+          <EditorialCover
+            editoria={data.editoria}
+            titulo={data.titulo}
+            fonteNome={data.fonte_nome}
+            imagemUrl={data.imagem_url}
+            imagemCredito={data.imagem_credito}
+            size="card"
+          />
+        </div>
+      </a>
+    )
+  }
+
+  <div class="flex flex-col flex-1 p-4 sm:p-5">
+    {/* Metadados superiores: editoria + selo de impacto */}
+    <div class="flex flex-wrap items-center gap-2 mb-2.5">
+      <a
+        href={`/editoria/${data.editoria}`}
+        class:list={[
+          'inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded border',
+          editoriaCfg.badgeClass,
+        ]}
+      >
+        <span class:list={['w-1.5 h-1.5 rounded-full', editoriaCfg.dotClass]} />
+        {editoriaCfg.nomeCurto}
+      </a>
+
+      <span
+        class:list={[
+          'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border',
+          impactCfg.className,
+        ]}
+      >
+        {impactCfg.pulse && (
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+        )}
+        {impactCfg.label}
+      </span>
+    </div>
+
+    {/* Título editorial em PT-BR */}
+    <h3 class="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
+      <a href={`/noticia/${id}`} class="block">
+        {data.titulo}
+      </a>
+    </h3>
+
+    {/* Resumo curto */}
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 flex-1">
+      {data.resumo_curto}
+    </p>
+
+    {/* Rodapé do card: fonte, tempo de leitura e data relativa */}
+    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span class="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[48%]">
+        {data.fonte_nome}
+      </span>
+      <div class="flex items-center gap-2 shrink-0">
+        <span>{data.tempo_leitura} min</span>
+        <span aria-hidden="true">•</span>
+        <time datetime={data.data_publicacao.toISOString()}>
+          {relativeTime}
+        </time>
+      </div>
+    </div>
+  </div>
+</article>
