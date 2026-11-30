@@ -123,16 +123,23 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
 
   const candidates = [];
   const seenInRun = new Set();
+  const maxAgeMs = 36 * 60 * 60 * 1000; // Apenas notícias das últimas 36 horas
+  const nowMs = Date.now();
 
   for (const feedCfg of feeds) {
     try {
       const feed = await parser.parseURL(feedCfg.url);
-      const items = (feed.items || []).slice(0, 5);
+      const items = (feed.items || []).slice(0, 6);
 
       for (const item of items) {
         const link = item.link?.trim();
         const rawTitle = stripHtml(item.title || '');
         if (!link || !rawTitle || rawTitle.length < 15) continue;
+
+        const pubMs = new Date(item.isoDate || item.pubDate || nowMs).getTime();
+        if (!Number.isNaN(pubMs) && nowMs - pubMs > maxAgeMs) {
+          continue; // Ignora notícias antigas (> 36h)
+        }
 
         const urlHash = hashUrl(link);
         const normTitle = normalizeText(rawTitle);
@@ -166,12 +173,32 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
     }
   }
 
-  // Ordena por data mais recente e limita ao lote máximo por execução
+  // Ordena por data mais recente
   candidates.sort(
     (a, b) => new Date(b.data_publicacao).getTime() - new Date(a.data_publicacao).getTime()
   );
 
-  return candidates.slice(0, MAX_NEWS_PER_RUN);
+  // Seleciona de forma balanceada entre as 7 editorias (round-robin) para nenhuma aba ficar parada
+  const byEd = new Map();
+  for (const c of candidates) {
+    const list = byEd.get(c.editoria_sugerida) || [];
+    list.push(c);
+    byEd.set(c.editoria_sugerida, list);
+  }
+
+  const balanced = [];
+  let added = true;
+  while (balanced.length < MAX_NEWS_PER_RUN && added) {
+    added = false;
+    for (const [, list] of byEd) {
+      if (list.length > 0 && balanced.length < MAX_NEWS_PER_RUN) {
+        balanced.push(list.shift());
+        added = true;
+      }
+    }
+  }
+
+  return balanced;
 }
 
 /**

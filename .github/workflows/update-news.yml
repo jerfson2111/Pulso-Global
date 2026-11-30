@@ -2,8 +2,8 @@ name: Atualizar Notícias (RSS + Gemini)
 
 on:
   schedule:
-    # Executa automaticamente a cada 2 horas
-    - cron: '0 */2 * * *'
+    # Executa automaticamente a cada 1 hora para manter notícias quentes do dia
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 permissions:

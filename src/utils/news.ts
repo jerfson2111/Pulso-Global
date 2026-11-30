@@ -14,7 +14,8 @@ export function sortNoticias(noticias: NoticiaEntry[]): NoticiaEntry[] {
 }
 
 /**
- * Seleciona a notícia Hero principal e as 3 secundárias de maior impacto/recentes.
+ * Seleciona a notícia Hero principal e as 3 secundárias de maior impacto
+ * sempre priorizando as notícias mais recentes (evitando que matérias antigas fiquem presas no topo).
  */
 export function selectHeroNoticias(noticias: NoticiaEntry[]): {
   principal: NoticiaEntry | null;
@@ -25,20 +26,21 @@ export function selectHeroNoticias(noticias: NoticiaEntry[]): {
     return { principal: null, secundarias: [] };
   }
 
-  // Prioriza destaque=true ou impacto=urgente para a capa principal
+  // Considera apenas o lote mais recente (top 8 por data) para escolher o Destaque Principal
+  const janelaRecente = sorted.slice(0, 8);
   const principal =
-    sorted.find((n) => n.data.destaque && n.data.impacto === 'urgente') ||
-    sorted.find((n) => n.data.destaque) ||
-    sorted.find((n) => n.data.impacto === 'urgente') ||
-    sorted[0];
+    janelaRecente.find((n) => n.data.impacto === 'urgente') ||
+    janelaRecente.find((n) => n.data.impacto === 'alto') ||
+    janelaRecente[0];
 
   const restantes = sorted.filter((n) => n.id !== principal.id);
+  const poolSecundarias = restantes.slice(0, 12);
 
-  // Tenta diversificar editorias nas 3 secundárias
+  // Diversifica editorias entre as 3 secundárias mais recentes
   const secundarias: NoticiaEntry[] = [];
   const usedEditorias = new Set<EditoriaSlug>([principal.data.editoria]);
 
-  for (const item of restantes) {
+  for (const item of poolSecundarias) {
     if (secundarias.length >= 3) break;
     if (!usedEditorias.has(item.data.editoria)) {
       secundarias.push(item);
@@ -46,7 +48,7 @@ export function selectHeroNoticias(noticias: NoticiaEntry[]): {
     }
   }
 
-  for (const item of restantes) {
+  for (const item of poolSecundarias) {
     if (secundarias.length >= 3) break;
     if (!secundarias.includes(item)) {
       secundarias.push(item);

@@ -21,5 +21,5 @@ tags:
   - "kimi antonelli"
   - "ferrari"
   - "gp do catar"
-destaque: true
+destaque: false
 ---
