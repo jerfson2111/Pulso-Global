@@ -241,17 +241,17 @@ const editoriaMetaJson = JSON.stringify(
         </a>
       </div>
 
-      {/* Grid Principal de Notícias (filtrado instantaneamente via abas + busca) */}
+      {/* Grid Principal de Notícias (4 cards compactos por linha no desktop) */}
       <div
         id="news-feed-grid"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
         {
           allNoticias.map((noticia, idx) => (
             <>
               <NewsCard noticia={noticia} />
-              {idx === 5 && (
-                <div class="md:col-span-2 lg:col-span-3 ad-in-feed-wrapper">
+              {idx === 7 && (
+                <div class="sm:col-span-2 lg:col-span-4 ad-in-feed-wrapper">
                   <AdSlot
                     slotId={siteConfig.ads.slots.inFeed}
                     format="in-feed"

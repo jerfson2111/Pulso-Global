@@ -1,5 +1,6 @@
 ---
 import { EDITORIA_MAP, type EditoriaSlug } from '../config/siteConfig';
+import { selectEditorialPhoto } from '../config/editorialPhotos';
 
 interface Props {
   editoria: EditoriaSlug;
@@ -22,8 +23,11 @@ const {
 } = Astro.props;
 
 const cfg = EDITORIA_MAP[editoria];
+const autoPhoto = !imagemUrl ? selectEditorialPhoto(editoria, titulo) : null;
+const resolvedImageUrl = imagemUrl || autoPhoto?.url;
+const resolvedCredit = imagemCredito || autoPhoto?.credit;
 
-// Hash determinístico simples para variar sutilmente o grafismo SVG por matéria
+// Hash determinístico simples para variar sutilmente o grafismo SVG fallback
 let hash = 0;
 for (let i = 0; i < titulo.length; i++) {
   hash = (hash * 31 + titulo.charCodeAt(i)) % 10000;
@@ -37,24 +41,36 @@ const isLarge = size === 'hero' || size === 'article';
 
 <div
   class:list={[
-    'relative w-full overflow-hidden select-none cover-aspect bg-slate-900',
+    'relative w-full overflow-hidden select-none bg-slate-900',
+    size === 'card' ? 'aspect-[16/10]' : 'cover-aspect',
     className,
   ]}
+  style={`background: radial-gradient(circle at 75% 20%, ${cfg.accentHex}44 0%, #0F172A 60%, #020617 100%);`}
 >
   {
-    imagemUrl ? (
+    resolvedImageUrl ? (
       <>
         <img
-          src={imagemUrl}
+          src={resolvedImageUrl}
           alt={titulo}
-          loading={size === 'hero' || size === 'article' ? 'eager' : 'lazy'}
+          loading={isLarge ? 'eager' : 'lazy'}
           decoding="async"
+          referrerpolicy="no-referrer"
           class="w-full h-full object-cover"
         />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
-        {imagemCredito && (
-          <span class="absolute bottom-2 right-2.5 text-[10px] font-medium text-white/80 bg-slate-950/60 px-2 py-0.5 rounded backdrop-blur-xs">
-            Foto: {imagemCredito}
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-slate-950/15" />
+        {/* Badge discreto da editoria sobre a foto */}
+        <div class="absolute top-2.5 left-2.5 z-10">
+          <span
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-white shadow-xs backdrop-blur-xs border border-white/15"
+            style={`background-color: ${cfg.accentHex}D9;`}
+          >
+            {cfg.nomeCurto}
+          </span>
+        </div>
+        {resolvedCredit && isLarge && (
+          <span class="absolute bottom-2 right-2.5 z-10 text-[10px] font-medium text-white/85 bg-slate-950/60 px-2 py-0.5 rounded backdrop-blur-xs">
+            Foto: {resolvedCredit}
           </span>
         )}
       </>

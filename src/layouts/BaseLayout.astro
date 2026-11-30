@@ -9,6 +9,7 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   ogType?: 'website' | 'article';
+  ogImage?: string;
   publishedTime?: string;
   section?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -24,6 +25,7 @@ const {
   description = siteConfig.description,
   canonicalPath = Astro.url.pathname,
   ogType = 'website',
+  ogImage,
   publishedTime,
   section,
   jsonLd,
@@ -77,6 +79,7 @@ const structuredData = jsonLd || defaultWebsiteJsonLd;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
     {
       publishedTime && (
         <meta property="article:published_time" content={publishedTime} />
@@ -89,6 +92,7 @@ const structuredData = jsonLd || defaultWebsiteJsonLd;
     <meta name="twitter:site" content={siteConfig.social.twitterHandle} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     {/* Tipografia Editorial (Google Fonts com swap para Core Web Vitals) */}
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -9,6 +9,7 @@ import {
   IMPACT_CONFIG,
   siteConfig,
 } from '../../config/siteConfig';
+import { selectEditorialPhoto } from '../../config/editorialPhotos';
 import {
   countByEditoria,
   formatFullDate,
@@ -59,6 +60,8 @@ const paragrafosImporta = splitParagraphs(data.por_que_importa);
 
 const baseUrl = (Astro.site?.toString() || siteConfig.url).replace(/\/$/, '');
 const articleUrl = `${baseUrl}/noticia/${id}`;
+const coverImageUrl =
+  data.imagem_url || selectEditorialPhoto(data.editoria, data.titulo).url;
 
 // Schema JSON-LD NewsArticle + BreadcrumbList (SEO Técnico / Google Discover)
 const jsonLd = [
@@ -71,6 +74,7 @@ const jsonLd = [
     },
     headline: data.titulo,
     description: data.resumo_curto,
+    image: [coverImageUrl],
     articleSection: editoriaCfg.nome,
     inLanguage: siteConfig.lang,
     datePublished: data.data_publicacao.toISOString(),
@@ -122,6 +126,7 @@ const jsonLd = [
   description={data.resumo_curto}
   canonicalPath={`/noticia/${id}`}
   ogType="article"
+  ogImage={coverImageUrl}
   publishedTime={data.data_publicacao.toISOString()}
   section={editoriaCfg.nome}
   jsonLd={jsonLd}
