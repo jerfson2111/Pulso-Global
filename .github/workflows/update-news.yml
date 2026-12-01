@@ -1,19 +1,21 @@
-name: Atualizar Notícias (RSS + Gemini)
+name: Atualizar Notícias (RSS + Gemini + Direct Upload)
 
 on:
   schedule:
-    # Agendamento inteligente (16x/dia = ~480 builds/mês, 100% dentro da cota gratuita):
-    # - 7h às 21h de Brasília (10h às 00h UTC): de 1 em 1 hora
-    - cron: '0 10-23,0 * * *'
-    # - 3h da madrugada de Brasília (06h UTC): resumo da Ásia e abertura da Europa
-    - cron: '0 6 * * *'
+    # Verifica os 38 feeds a cada 15 minutos e só publica se surgirem notícias inéditas de impacto
+    - cron: '*/15 * * * *'
   workflow_dispatch:
+
+# Evita execuções concorrentes
+concurrency:
+  group: update-news
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  fetch-and-commit:
+  fetch-build-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -29,24 +31,44 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Coletar RSS e gerar briefings com Gemini
+      - name: Coletar RSS e gerar briefings inéditos com Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
-          MAX_NEWS_PER_RUN: ${{ vars.MAX_NEWS_PER_RUN || '10' }}
+          MAX_NEWS_PER_RUN: ${{ vars.MAX_NEWS_PER_RUN || '5' }}
         run: npm run fetch-news
 
-      - name: Verificar build estático do Astro
+      - name: Verificar se surgiram novas matérias
+        id: check_changes
+        run: |
+          if [ -n "$(git status --porcelain src/content/noticias/)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Novas notícias detectadas! Prosseguindo com build e deploy."
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhuma notícia nova nesta janela de 15 minutos."
+          fi
+
+      - name: Gerar build estático do Astro
+        if: steps.check_changes.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          SITE_URL: ${{ vars.SITE_URL || 'https://pulso-global.pages.dev' }}
         run: npm run build
 
-      - name: Commitar novas matérias (dispara deploy na Cloudflare Pages)
+      - name: Salvar novas matérias no GitHub (com [skip ci] para não gastar cota de builds da Cloudflare)
+        if: steps.check_changes.outputs.changed == 'true'
         run: |
           git config user.name "Pulso Global Bot"
           git config user.email "bot@pulsoglobal.com.br"
           git add src/content/noticias/
-          if git diff --staged --quiet; then
-            echo "Nenhuma nova notícia para commitar."
-          else
-            git commit -m "chore(noticias): atualização automática de briefings $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push
-          fi
+          git commit -m "chore(noticias): novos briefings $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
+          git push
+
+      - name: Publicar direto na Cloudflare Pages (Direct Upload sem limite de 500 builds)
+        if: steps.check_changes.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=pulso-global --branch=main
