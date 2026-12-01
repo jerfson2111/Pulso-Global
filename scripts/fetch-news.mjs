@@ -39,6 +39,10 @@ const VALID_EDITORIAS = new Set([
 
 const VALID_IMPACTOS = new Set(['urgente', 'alto', 'normal']);
 
+// Filtro editorial: bloqueia posts promocionais, cupons e guias de compras
+const PROMO_REGEX =
+  /\b(cyber monday|black friday|gift guide|best deals?|on sale|discount|coupon|promo code|lowest price|all-time low|save \$|\d+%\s*off|holiday gifts?)\b/i;
+
 function hashUrl(url) {
   return crypto
     .createHash('sha256')
@@ -110,13 +114,13 @@ async function loadExistingIndex() {
 }
 
 /**
- * Coleta itens recentes de todos os feeds RSS configurados.
+ * Coleta itens recentes de todos os feeds RSS configurados (em paralelo).
  */
 async function collectRssItems(feeds, existingHashes, existingTitles) {
   const parser = new Parser({
-    timeout: 12000,
+    timeout: 10000,
     headers: {
-      'User-Agent': 'PulsoGlobalBot/1.0 (+https://pulsoglobal.pages.dev)',
+      'User-Agent': 'PulsoGlobalBot/1.0 (+https://pulso-global.pages.dev)',
       Accept: 'application/rss+xml, application/xml, text/xml',
     },
   });
@@ -126,51 +130,65 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
   const maxAgeMs = 36 * 60 * 60 * 1000; // Apenas notícias das últimas 36 horas
   const nowMs = Date.now();
 
-  for (const feedCfg of feeds) {
-    try {
+  const results = await Promise.allSettled(
+    feeds.map(async (feedCfg) => {
       const feed = await parser.parseURL(feedCfg.url);
-      const items = (feed.items || []).slice(0, 6);
+      return { feedCfg, items: (feed.items || []).slice(0, 5) };
+    })
+  );
 
-      for (const item of items) {
-        const link = item.link?.trim();
-        const rawTitle = stripHtml(item.title || '');
-        if (!link || !rawTitle || rawTitle.length < 15) continue;
+  for (let i = 0; i < results.length; i++) {
+    const res = results[i];
+    const feedCfg = feeds[i];
 
-        const pubMs = new Date(item.isoDate || item.pubDate || nowMs).getTime();
-        if (!Number.isNaN(pubMs) && nowMs - pubMs > maxAgeMs) {
-          continue; // Ignora notícias antigas (> 36h)
-        }
-
-        const urlHash = hashUrl(link);
-        const normTitle = normalizeText(rawTitle);
-
-        if (
-          existingHashes.has(urlHash) ||
-          existingTitles.has(normTitle) ||
-          seenInRun.has(urlHash)
-        ) {
-          continue;
-        }
-
-        const rawDesc = stripHtml(
-          item.contentSnippet || item.content || item.summary || ''
-        ).slice(0, 900);
-
-        seenInRun.add(urlHash);
-        candidates.push({
-          id: urlHash,
-          fonte_nome: feedCfg.nome,
-          fonte_url: link,
-          editoria_sugerida: feedCfg.editoria_sugerida,
-          titulo_original: rawTitle,
-          descricao_original: rawDesc || rawTitle,
-          data_publicacao: item.isoDate || item.pubDate || new Date().toISOString(),
-        });
-      }
-      console.log(`[RSS] ${feedCfg.nome}: verificado com sucesso.`);
-    } catch (err) {
-      console.warn(`[RSS] Aviso ao ler ${feedCfg.nome}: ${err.message}`);
+    if (res.status === 'rejected') {
+      console.warn(
+        `[RSS] Aviso ao ler ${feedCfg.nome}: ${res.reason?.message || res.reason}`
+      );
+      continue;
     }
+
+    for (const item of res.value.items) {
+      const link = item.link?.trim();
+      const rawTitle = stripHtml(item.title || '');
+      if (!link || !rawTitle || rawTitle.length < 15) continue;
+
+      if (PROMO_REGEX.test(rawTitle)) {
+        continue; // Ignora posts promocionais / ofertas
+      }
+
+      const pubMs = new Date(item.isoDate || item.pubDate || nowMs).getTime();
+      if (!Number.isNaN(pubMs) && nowMs - pubMs > maxAgeMs) {
+        continue; // Ignora notícias antigas (> 36h)
+      }
+
+      const urlHash = hashUrl(link);
+      const normTitle = normalizeText(rawTitle);
+
+      if (
+        existingHashes.has(urlHash) ||
+        existingTitles.has(normTitle) ||
+        seenInRun.has(urlHash)
+      ) {
+        continue;
+      }
+
+      const rawDesc = stripHtml(
+        item.contentSnippet || item.content || item.summary || ''
+      ).slice(0, 900);
+
+      seenInRun.add(urlHash);
+      candidates.push({
+        id: urlHash,
+        fonte_nome: feedCfg.nome,
+        fonte_url: link,
+        editoria_sugerida: feedCfg.editoria_sugerida,
+        titulo_original: rawTitle,
+        descricao_original: rawDesc || rawTitle,
+        data_publicacao: item.isoDate || item.pubDate || new Date().toISOString(),
+      });
+    }
+    console.log(`[RSS] ${feedCfg.nome}: verificado com sucesso.`);
   }
 
   // Ordena por data mais recente

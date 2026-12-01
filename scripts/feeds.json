@@ -10,6 +10,16 @@
     "editoria_sugerida": "ia"
   },
   {
+    "nome": "Wired AI",
+    "url": "https://www.wired.com/feed/tag/ai/latest/rss",
+    "editoria_sugerida": "ia"
+  },
+  {
+    "nome": "OpenAI News",
+    "url": "https://openai.com/news/rss.xml",
+    "editoria_sugerida": "ia"
+  },
+  {
     "nome": "TechCrunch",
     "url": "https://techcrunch.com/feed/",
     "editoria_sugerida": "tecnologia"
@@ -22,6 +32,16 @@
   {
     "nome": "The Verge",
     "url": "https://www.theverge.com/rss/index.xml",
+    "editoria_sugerida": "tecnologia"
+  },
+  {
+    "nome": "The Register",
+    "url": "https://www.theregister.com/headlines.atom",
+    "editoria_sugerida": "tecnologia"
+  },
+  {
+    "nome": "IEEE Spectrum",
+    "url": "https://spectrum.ieee.org/feeds/feed.rss",
     "editoria_sugerida": "tecnologia"
   },
   {
@@ -40,6 +60,21 @@
     "editoria_sugerida": "ciberseguranca"
   },
   {
+    "nome": "CISA Advisories",
+    "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+    "editoria_sugerida": "ciberseguranca"
+  },
+  {
+    "nome": "SecurityWeek",
+    "url": "https://feeds.feedburner.com/securityweek",
+    "editoria_sugerida": "ciberseguranca"
+  },
+  {
+    "nome": "Dark Reading",
+    "url": "https://www.darkreading.com/rss.xml",
+    "editoria_sugerida": "ciberseguranca"
+  },
+  {
     "nome": "CNBC Markets",
     "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258",
     "editoria_sugerida": "mercados"
@@ -55,6 +90,16 @@
     "editoria_sugerida": "mercados"
   },
   {
+    "nome": "Financial Times",
+    "url": "https://www.ft.com/rss/home",
+    "editoria_sugerida": "mercados"
+  },
+  {
+    "nome": "CoinDesk",
+    "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    "editoria_sugerida": "mercados"
+  },
+  {
     "nome": "CNBC World",
     "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362",
     "editoria_sugerida": "geopolitica"
@@ -65,8 +110,38 @@
     "editoria_sugerida": "geopolitica"
   },
   {
+    "nome": "Deutsche Welle",
+    "url": "https://rss.dw.com/rdf/rss-en-world",
+    "editoria_sugerida": "geopolitica"
+  },
+  {
+    "nome": "France 24",
+    "url": "https://www.france24.com/en/rss",
+    "editoria_sugerida": "geopolitica"
+  },
+  {
+    "nome": "Politico Europe",
+    "url": "https://www.politico.eu/feed/",
+    "editoria_sugerida": "geopolitica"
+  },
+  {
     "nome": "BBC World",
     "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "editoria_sugerida": "mundo"
+  },
+  {
+    "nome": "The Guardian World",
+    "url": "https://www.theguardian.com/world/rss",
+    "editoria_sugerida": "mundo"
+  },
+  {
+    "nome": "NPR World",
+    "url": "https://feeds.npr.org/1004/rss.xml",
+    "editoria_sugerida": "mundo"
+  },
+  {
+    "nome": "Nature News",
+    "url": "https://www.nature.com/nature.rss",
     "editoria_sugerida": "mundo"
   },
   {
@@ -80,13 +155,38 @@
     "editoria_sugerida": "esportes"
   },
   {
+    "nome": "ESPN F1",
+    "url": "https://www.espn.com/espn/rss/f1/news",
+    "editoria_sugerida": "esportes"
+  },
+  {
+    "nome": "Autosport F1",
+    "url": "https://www.autosport.com/rss/f1/news/",
+    "editoria_sugerida": "esportes"
+  },
+  {
     "nome": "Motorsport.com MotoGP",
     "url": "https://www.motorsport.com/rss/motogp/news/",
     "editoria_sugerida": "esportes"
   },
   {
+    "nome": "Crash.net MotoGP",
+    "url": "https://www.crash.net/rss/motogp",
+    "editoria_sugerida": "esportes"
+  },
+  {
     "nome": "BBC Sport Football",
     "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
+    "editoria_sugerida": "esportes"
+  },
+  {
+    "nome": "ESPN Soccer",
+    "url": "https://www.espn.com/espn/rss/soccer/news",
+    "editoria_sugerida": "esportes"
+  },
+  {
+    "nome": "Sky Sports Football",
+    "url": "https://www.skysports.com/rss/12040",
     "editoria_sugerida": "esportes"
   }
 ]
