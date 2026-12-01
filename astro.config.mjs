@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // Atualize a URL abaixo para o seu domínio final na Cloudflare Pages
-const SITE_URL = process.env.SITE_URL || 'https://pulsoglobal.pages.dev';
+const SITE_URL = process.env.SITE_URL || 'https://pulsoglobal.app.br';
 
 export default defineConfig({
   site: SITE_URL,

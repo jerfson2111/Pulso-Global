@@ -142,7 +142,7 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
   const parser = new Parser({
     timeout: 10000,
     headers: {
-      'User-Agent': 'PulsoGlobalBot/1.0 (+https://pulso-global.pages.dev)',
+      'User-Agent': 'PulsoGlobalBot/1.0 (+https://pulsoglobal.app.br)',
       Accept: 'application/rss+xml, application/xml, text/xml',
     },
   });

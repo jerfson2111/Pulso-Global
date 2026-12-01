@@ -204,10 +204,10 @@ export const siteConfig = {
   tagline: 'Inteligência Global e Curadoria Editorial em Tempo Real',
   description:
     'Portal brasileiro de notícias e inteligência global. Briefings originais em português sobre IA, Tecnologia, Cibersegurança, Mercados, Geopolítica e Mundo, com curadoria transparente das principais fontes internacionais.',
-  url: 'https://pulsoglobal.pages.dev',
+  url: 'https://pulsoglobal.app.br',
   locale: 'pt_BR',
   lang: 'pt-BR',
-  email: 'redacao@pulsoglobal.com.br',
+  email: 'contato@pulsoglobal.app.br',
   publisherName: 'Pulso Global Mídia Digital',
   copyrightYear: new Date().getFullYear(),
 

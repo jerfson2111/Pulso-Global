@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pulsoglobal.pages.dev/sitemap-index.xml
+Sitemap: https://pulsoglobal.app.br/sitemap-index.xml

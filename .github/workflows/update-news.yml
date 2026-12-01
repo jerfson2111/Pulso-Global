@@ -53,7 +53,7 @@ jobs:
         if: steps.check_changes.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
-          SITE_URL: ${{ vars.SITE_URL || 'https://pulso-global.pages.dev' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://pulsoglobal.app.br' }}
         run: npm run build
 
       - name: Salvar novas matérias no GitHub (com [skip ci] para não gastar cota de builds da Cloudflare)
