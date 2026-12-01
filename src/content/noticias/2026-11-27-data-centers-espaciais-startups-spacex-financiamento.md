@@ -1,7 +1,7 @@
 ---
 titulo: "Data centers no espaço ganham fôlego com startups e SpaceX, mas esbarram em modelo de financiamento"
 subtitulo: "Empresas como StarCloud, Sophia Space e Orbital estudam computação em órbita diante dos limites de energia elétrica em terra."
-editoria: "tecnologia"
+editoria: "astronomia"
 impacto: "normal"
 data_publicacao: "2026-11-27T15:20:00Z"
 tempo_leitura: 3

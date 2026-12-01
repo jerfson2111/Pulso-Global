@@ -32,10 +32,13 @@ const KEYWORD_PHOTOS: Array<{ keywords: string[]; photos: EditorialPhoto[] }> = 
     ],
   },
   {
-    keywords: ['spacex', 'espaco', 'espaciais', 'orbita', 'foguete', 'satelite'],
+    keywords: ['spacex', 'starship', 'falcon', 'foguete', 'lancamento', 'cnsa', 'long march', 'blue origin', 'nasa', 'orbita', 'satelite', 'astronauta', 'lua', 'marte', 'telescopio', 'james webb', 'galaxia', 'asteroide', 'espaco', 'espaciais'],
     photos: [
       { url: 'https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      { url: 'https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      { url: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      { url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      { url: 'https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
     ],
   },
   {
@@ -103,6 +106,13 @@ const EDITORIA_PHOTOS: Record<EditoriaSlug, EditorialPhoto[]> = {
     { url: 'https://images.unsplash.com/photo-1541447271487-09612b3f49f7?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
     { url: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
     { url: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+  ],
+  astronomia: [
+    { url: 'https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    { url: 'https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    { url: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    { url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    { url: 'https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
   ],
 };
 

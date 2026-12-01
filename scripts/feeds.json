@@ -188,5 +188,20 @@
     "nome": "Sky Sports Football",
     "url": "https://www.skysports.com/rss/12040",
     "editoria_sugerida": "esportes"
+  },
+  {
+    "nome": "SpaceNews",
+    "url": "https://spacenews.com/feed/",
+    "editoria_sugerida": "astronomia"
+  },
+  {
+    "nome": "Space.com",
+    "url": "https://www.space.com/feeds/all",
+    "editoria_sugerida": "astronomia"
+  },
+  {
+    "nome": "NASA Breaking News",
+    "url": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
+    "editoria_sugerida": "astronomia"
   }
 ]

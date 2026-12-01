@@ -14,6 +14,7 @@ const noticias = defineCollection({
       'geopolitica',
       'mundo',
       'esportes',
+      'astronomia',
     ]),
     impacto: z.enum(['urgente', 'alto', 'normal']).default('normal'),
     data_publicacao: z.coerce.date(),

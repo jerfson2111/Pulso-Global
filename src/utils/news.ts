@@ -119,6 +119,7 @@ export function countByEditoria(
     geopolitica: 0,
     mundo: 0,
     esportes: 0,
+    astronomia: 0,
   };
   for (const n of noticias) {
     if (n.data.editoria in counts) {

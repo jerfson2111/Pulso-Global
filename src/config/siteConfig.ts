@@ -5,7 +5,8 @@ export type EditoriaSlug =
   | 'mercados'
   | 'geopolitica'
   | 'mundo'
-  | 'esportes';
+  | 'esportes'
+  | 'astronomia';
 
 export type ImpactLevel = 'urgente' | 'alto' | 'normal';
 
@@ -160,6 +161,25 @@ export const EDITORIAS: EditoriaConfig[] = [
     dotClass: 'bg-orange-500',
     borderClass: 'border-orange-500',
     iconKey: 'esportes',
+  },
+  {
+    slug: 'astronomia',
+    nome: 'Astronomia & Espaço',
+    nomeCurto: 'Astronomia',
+    descricao:
+      'Exploração espacial, foguetes e lançamentos (SpaceX, NASA, programa espacial da China, Blue Origin), telescópios e descobertas cósmicas.',
+    seoTitle: 'Astronomia & Espaço — Foguetes, SpaceX, China, NASA e Universo',
+    seoDescription:
+      'Notícias reais sobre astronomia, lançamentos de foguetes da SpaceX, programa espacial chinês (CNSA), missões da NASA e descobertas do universo.',
+    accentHex: '#0891B2',
+    accentSecondaryHex: '#22D3EE',
+    badgeClass:
+      'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/60',
+    tabActiveClass:
+      'bg-cyan-600 text-white border-cyan-600 dark:bg-cyan-500 dark:border-cyan-500',
+    dotClass: 'bg-cyan-500',
+    borderClass: 'border-cyan-500',
+    iconKey: 'astronomia',
   },
 ];
 

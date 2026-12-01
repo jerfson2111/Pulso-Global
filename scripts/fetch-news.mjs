@@ -35,6 +35,7 @@ const VALID_EDITORIAS = new Set([
   'geopolitica',
   'mundo',
   'esportes',
+  'astronomia',
 ]);
 
 const VALID_IMPACTOS = new Set(['urgente', 'alto', 'normal']);
@@ -49,6 +50,7 @@ const HIGH_IMPACT_PATTERNS = [
   { regex: /\b(ai|artificial intelligence|openai|anthropic|claude|gemini|nvidia|deepseek|gpt|llm|superintelligence|agi|ai model|ai agent|tpu|gpu|semiconductor|chip)\b/i, weight: 4 },
   { regex: /\b(fed|federal reserve|interest rate|inflation|recession|tariff|sanction|war|nuclear|missile|ceasefire|summit|oil|opec|ipo|acquisition|merger|billion|trillion|wall street|nasdaq|s&p 500|bitcoin)\b/i, weight: 3 },
   { regex: /\b(formula 1|f1|grand prix|motogp|champions league|premier league|la liga|verstappen|hamilton|leclerc|antonelli|marquez|real madrid|barcelona|arsenal|liverpool|manchester|bayern|psg)\b/i, weight: 3 },
+  { regex: /\b(spacex|starship|falcon 9|nasa|cnsa|long march|tiangong|blue origin|rocket lab|rocket|launch|astronomy|james webb|asteroid|mars|moon|lunar|orbit|satellite|spacecraft)\b/i, weight: 4 },
   { regex: /\b(breaking|urgent|emergency|critical|alert|warning|global|world)\b/i, weight: 2 },
 ];
 
@@ -257,14 +259,14 @@ Para CADA item, produza um objeto no array JSON de saída seguindo rigorosamente
 REGRAS OBRIGATÓRIAS:
 1. Escreva 100% em português do Brasil (PT-BR) com tom jornalístico profissional, claro, direto e impessoal.
 2. REGRA ESTRITA ANTI-ALUCINAÇÃO: Baseie-se APENAS nas informações contidas em "titulo_original" e "descricao_original". NÃO invente números, percentuais, datas, nomes de executivos, falas ou estatísticas que não estejam explicitamente nos dados fornecidos.
-3. Classifique "editoria" obrigatoriamente em UMA destas 7 opções exatas: "ia", "tecnologia", "ciberseguranca", "mercados", "geopolitica", "mundo", "esportes".
-4. Defina "impacto" obrigatoriamente em UMA destas 3 opções: "urgente" (falhas críticas/hackers ativos, grandes lançamentos ou crises mundiais), "alto" (movimentos relevantes de IA, mercados, big techs, geopolítica ou grandes jogos/corridas), "normal" (demais análises).
+3. Classifique "editoria" obrigatoriamente em UMA destas 8 opções exatas: "ia", "tecnologia", "ciberseguranca", "mercados", "geopolitica", "mundo", "esportes", "astronomia".
+4. Defina "impacto" obrigatoriamente em UMA destas 3 opções: "urgente" (falhas críticas/hackers ativos, grandes lançamentos ou crises mundiais), "alto" (movimentos relevantes de IA, mercados, big techs, geopolítica, lançamentos espaciais/foguetes ou grandes jogos/corridas), "normal" (demais análises).
    - Se algum item for trivial, fofoca ou coluna de conselho pessoal sem relevância global, OMITA esse item do array "noticias" de saída.
 5. Gere:
    - "id": exatamente o mesmo "id" do item de entrada
    - "titulo": manchete jornalística original em PT-BR (máx. 110 caracteres, sem clickbait)
    - "subtitulo": linha fina explicativa (1 frase, máx. 180 caracteres)
-   - "editoria": uma das 7 chaves permitidas
+   - "editoria": uma das 8 chaves permitidas
    - "impacto": "urgente", "alto" ou "normal"
    - "tempo_leitura": número inteiro entre 2 e 5
    - "resumo_curto": resumo objetivo de 2 frases (máx. 240 caracteres)
@@ -401,6 +403,7 @@ async function main() {
   const saved = await saveNoticiasAsMarkdown(generated, batchById);
 
   console.log(`[CONCLUÍDO] ${saved} novas matérias salvas em src/content/noticias/.`);
+  process.exit(0);
 }
 
 main().catch((err) => {

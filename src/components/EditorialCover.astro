@@ -198,6 +198,16 @@ const isLarge = size === 'hero' || size === 'article';
               <circle cx={625 + waveShift} cy="175" r="45" stroke-width="1.2" stroke-dasharray="5 5" />
             </g>
           )}
+
+          {editoria === 'astronomia' && (
+            <g stroke={cfg.accentSecondaryHex} stroke-opacity="0.38" fill="none">
+              <circle cx={600 + waveShift} cy="210" r="65" fill={cfg.accentHex} fill-opacity="0.22" stroke-width="1.8" />
+              <ellipse cx={600 + waveShift} cy="210" rx="155" ry="42" transform={`rotate(-18 ${600 + waveShift} 210)`} stroke-width="1.6" />
+              <circle cx={465 + waveShift} cy="155" r="4" fill={cfg.accentSecondaryHex} />
+              <circle cx={725 + waveShift} cy="120" r="3" fill={cfg.accentSecondaryHex} />
+              <circle cx={515 + waveShift} cy="325" r="2.5" fill={cfg.accentSecondaryHex} />
+            </g>
+          )}
         </svg>
 
         {/* Barra superior da capa editorial */}
