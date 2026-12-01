@@ -2,8 +2,11 @@ name: Atualizar Notícias (RSS + Gemini)
 
 on:
   schedule:
-    # Executa automaticamente a cada 1 hora para manter notícias quentes do dia
-    - cron: '0 * * * *'
+    # Agendamento inteligente (16x/dia = ~480 builds/mês, 100% dentro da cota gratuita):
+    # - 7h às 21h de Brasília (10h às 00h UTC): de 1 em 1 hora
+    - cron: '0 10-23,0 * * *'
+    # - 3h da madrugada de Brasília (06h UTC): resumo da Ásia e abertura da Europa
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:

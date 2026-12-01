@@ -39,9 +39,31 @@ const VALID_EDITORIAS = new Set([
 
 const VALID_IMPACTOS = new Set(['urgente', 'alto', 'normal']);
 
-// Filtro editorial: bloqueia posts promocionais, cupons e guias de compras
-const PROMO_REGEX =
-  /\b(cyber monday|black friday|gift guide|best deals?|on sale|discount|coupon|promo code|lowest price|all-time low|save \$|\d+%\s*off|holiday gifts?)\b/i;
+// Filtro editorial: bloqueia promoções, cupons, colunas pessoais e esportes fora do foco
+const LOW_VALUE_REGEX =
+  /\b(cyber monday|black friday|gift guide|best deals?|on sale|discount|coupon|promo code|lowest price|all-time low|save \$|\d+%\s*off|holiday gifts?|moneyist|my husband|my wife|my mother|my father|my sister|my brother|my inheritance|dear |horoscope|crossword|wordle|darts|snooker|cricket|rugby)\b/i;
+
+// Termos de alto impacto mundial (prioridade máxima para hackers, cibersegurança, IA, mercados, geopolítica e esportes de elite)
+const HIGH_IMPACT_PATTERNS = [
+  { regex: /\b(zero-day|0-day|ransomware|hack|hacked|hacker|hackers|breach|data leak|cve-\d+|malware|spyware|backdoor|exploit|cyberattack|cyber|phishing|botnet|cisa|vulnerability|flaw)\b/i, weight: 5 },
+  { regex: /\b(ai|artificial intelligence|openai|anthropic|claude|gemini|nvidia|deepseek|gpt|llm|superintelligence|agi|ai model|ai agent|tpu|gpu|semiconductor|chip)\b/i, weight: 4 },
+  { regex: /\b(fed|federal reserve|interest rate|inflation|recession|tariff|sanction|war|nuclear|missile|ceasefire|summit|oil|opec|ipo|acquisition|merger|billion|trillion|wall street|nasdaq|s&p 500|bitcoin)\b/i, weight: 3 },
+  { regex: /\b(formula 1|f1|grand prix|motogp|champions league|premier league|la liga|verstappen|hamilton|leclerc|antonelli|marquez|real madrid|barcelona|arsenal|liverpool|manchester|bayern|psg)\b/i, weight: 3 },
+  { regex: /\b(breaking|urgent|emergency|critical|alert|warning|global|world)\b/i, weight: 2 },
+];
+
+function scoreEditorialImpact(item) {
+  const text = `${item.titulo_original} ${item.descricao_original}`;
+  let score = 0;
+  for (const { regex, weight } of HIGH_IMPACT_PATTERNS) {
+    if (regex.test(text)) score += weight;
+  }
+  // Bônus de frescor: notícias das últimas 6 horas ganham prioridade extra
+  const ageHours = (Date.now() - new Date(item.data_publicacao).getTime()) / 3600000;
+  if (ageHours <= 6) score += 3;
+  else if (ageHours <= 12) score += 1.5;
+  return score;
+}
 
 function hashUrl(url) {
   return crypto
@@ -153,8 +175,8 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
       const rawTitle = stripHtml(item.title || '');
       if (!link || !rawTitle || rawTitle.length < 15) continue;
 
-      if (PROMO_REGEX.test(rawTitle)) {
-        continue; // Ignora posts promocionais / ofertas
+      if (LOW_VALUE_REGEX.test(rawTitle)) {
+        continue; // Ignora posts promocionais, colunas pessoais ou fora da linha editorial
       }
 
       const pubMs = new Date(item.isoDate || item.pubDate || nowMs).getTime();
@@ -191,12 +213,14 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
     console.log(`[RSS] ${feedCfg.nome}: verificado com sucesso.`);
   }
 
-  // Ordena por data mais recente
-  candidates.sort(
-    (a, b) => new Date(b.data_publicacao).getTime() - new Date(a.data_publicacao).getTime()
-  );
+  // Ordena por impacto editorial mundial + frescor (priorizando hackers, IA, mercados, geopolítica e grandes esportes)
+  candidates.sort((a, b) => {
+    const scoreDiff = scoreEditorialImpact(b) - scoreEditorialImpact(a);
+    if (scoreDiff !== 0) return scoreDiff;
+    return new Date(b.data_publicacao).getTime() - new Date(a.data_publicacao).getTime();
+  });
 
-  // Seleciona de forma balanceada entre as 7 editorias (round-robin) para nenhuma aba ficar parada
+  // Seleciona de forma balanceada entre as 7 editorias (round-robin), sempre pegando os de maior impacto de cada aba
   const byEd = new Map();
   for (const c of candidates) {
     const list = byEd.get(c.editoria_sugerida) || [];
@@ -234,7 +258,8 @@ REGRAS OBRIGATÓRIAS:
 1. Escreva 100% em português do Brasil (PT-BR) com tom jornalístico profissional, claro, direto e impessoal.
 2. REGRA ESTRITA ANTI-ALUCINAÇÃO: Baseie-se APENAS nas informações contidas em "titulo_original" e "descricao_original". NÃO invente números, percentuais, datas, nomes de executivos, falas ou estatísticas que não estejam explicitamente nos dados fornecidos.
 3. Classifique "editoria" obrigatoriamente em UMA destas 7 opções exatas: "ia", "tecnologia", "ciberseguranca", "mercados", "geopolitica", "mundo", "esportes".
-4. Defina "impacto" obrigatoriamente em UMA destas 3 opções: "urgente", "alto", "normal".
+4. Defina "impacto" obrigatoriamente em UMA destas 3 opções: "urgente" (falhas críticas/hackers ativos, grandes lançamentos ou crises mundiais), "alto" (movimentos relevantes de IA, mercados, big techs, geopolítica ou grandes jogos/corridas), "normal" (demais análises).
+   - Se algum item for trivial, fofoca ou coluna de conselho pessoal sem relevância global, OMITA esse item do array "noticias" de saída.
 5. Gere:
    - "id": exatamente o mesmo "id" do item de entrada
    - "titulo": manchete jornalística original em PT-BR (máx. 110 caracteres, sem clickbait)
