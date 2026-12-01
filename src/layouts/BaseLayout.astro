@@ -102,15 +102,22 @@ const structuredData = jsonLd || defaultWebsiteJsonLd;
       rel="stylesheet"
     />
 
-    {/* Google AdSense script carregado apenas quando ADS_ENABLED = true */}
+    {/* Google AdSense — meta tag de verificação e script oficial (revisão + Auto Ads) */}
     {
-      siteConfig.ads.ADS_ENABLED && (
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.ads.ADSENSE_CLIENT_ID}`}
-          crossorigin="anonymous"
-        />
-      )
+      siteConfig.ads.ADSENSE_CLIENT_ID &&
+        !siteConfig.ads.ADSENSE_CLIENT_ID.includes('XXXX') && (
+          <>
+            <meta
+              name="google-adsense-account"
+              content={siteConfig.ads.ADSENSE_CLIENT_ID}
+            />
+            <script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.ads.ADSENSE_CLIENT_ID}`}
+              crossorigin="anonymous"
+            />
+          </>
+        )
     }
 
     {/* Script anti-FOUC para Modo Claro/Escuro */}

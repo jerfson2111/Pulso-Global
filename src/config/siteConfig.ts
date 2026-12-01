@@ -240,10 +240,12 @@ export const siteConfig = {
     rssUrl: '/sitemap-index.xml',
   },
 
-  // Monetização (Google AdSense) — defina como true após aprovação no AdSense
+  // Monetização (Google AdSense)
+  // Script principal + meta tag + ads.txt ficam ativos com o ADSENSE_CLIENT_ID abaixo (para revisão e Auto Ads).
+  // Mude ADS_ENABLED para true quando quiser ativar também os 3 blocos manuais com os IDs reais dos slots.
   ads: {
     ADS_ENABLED: false,
-    ADSENSE_CLIENT_ID: 'ca-pub-XXXXXXXXXXXXXXXX', // Substituir pelo seu ID real
+    ADSENSE_CLIENT_ID: 'ca-pub-3914433620884990',
     slots: {
       topBanner: '1111111111',
       inFeed: '2222222222',
