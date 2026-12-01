@@ -89,7 +89,7 @@ export const EDITORIAS: EditoriaConfig[] = [
   {
     slug: 'mercados',
     nome: 'Mercados & Bolsas',
-    nomeCurto: 'Mercados & Bolsas',
+    nomeCurto: 'Mercados',
     descricao:
       'Bolsas internacionais, decisões de bancos centrais, juros, inflação, commodities e ativos digitais.',
     seoTitle: 'Mercados & Bolsas — Economia Global, Juros e Finanças',

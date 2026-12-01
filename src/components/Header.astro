@@ -148,7 +148,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
       <div
         id="editoria-tabs-bar"
         role={isHome ? 'tablist' : undefined}
-        class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-2.5 -mx-1 px-1 scroll-smooth"
+        class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 -mx-1 px-1 scroll-smooth"
       >
         {/* Aba 1: Todas (Destaques) */}
         {
@@ -160,7 +160,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
               data-tab="todas"
               data-active-class="bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-950 dark:border-white"
               class:list={[
-                'editoria-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer',
+                'editoria-tab shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-semibold border transition-all cursor-pointer',
                 activeTab === 'todas'
                   ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-950 dark:border-white'
                   : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700',
@@ -168,7 +168,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
             >
               <span>Todas</span>
               {counts && (
-                <span class="tab-count text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/15">
+                <span class="tab-count text-[10px] font-mono px-1.5 rounded-full bg-black/15 dark:bg-white/15">
                   {counts.todas}
                 </span>
               )}
@@ -177,7 +177,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
             <a
               href="/"
               class:list={[
-                'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all',
+                'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-semibold border transition-all',
                 activeTab === 'todas'
                   ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-950 dark:border-white'
                   : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700',
@@ -193,7 +193,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
           )
         }
 
-        {/* Abas 2 a 7: Editorias */}
+        {/* Abas 2 a 9: Editorias */}
         {
           EDITORIAS.map((ed) => {
             const isActive = activeTab === ed.slug;
@@ -206,7 +206,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
                 data-tab={ed.slug}
                 data-active-class={ed.tabActiveClass}
                 class:list={[
-                  'editoria-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer',
+                  'editoria-tab shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-semibold border transition-all cursor-pointer',
                   isActive
                     ? ed.tabActiveClass
                     : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700',
@@ -214,7 +214,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
               >
                 <span
                   class:list={[
-                    'tab-dot w-2 h-2 rounded-full shrink-0',
+                    'tab-dot w-1.5 h-1.5 rounded-full shrink-0',
                     isActive ? 'bg-white' : ed.dotClass,
                   ]}
                 />
@@ -230,7 +230,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
                 href={`/editoria/${ed.slug}`}
                 aria-current={isActive ? 'page' : undefined}
                 class:list={[
-                  'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all',
+                  'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[13px] font-semibold border transition-all',
                   isActive
                     ? ed.tabActiveClass
                     : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700',
@@ -238,7 +238,7 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
               >
                 <span
                   class:list={[
-                    'w-2 h-2 rounded-full shrink-0',
+                    'w-1.5 h-1.5 rounded-full shrink-0',
                     isActive ? 'bg-white' : ed.dotClass,
                   ]}
                 />
