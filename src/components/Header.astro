@@ -166,7 +166,8 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
                   : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700',
               ]}
             >
-              <span>Todas</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0" />
+              <span>Últimas</span>
               {counts && (
                 <span class="tab-count text-[10px] font-mono px-1.5 rounded-full bg-black/15 dark:bg-white/15">
                   {counts.todas}
@@ -183,7 +184,8 @@ const { isHome = false, activeTab = 'todas', counts } = Astro.props;
                   : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700',
               ]}
             >
-              <span>Todas</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0" />
+              <span>Últimas</span>
               {counts && (
                 <span class="text-[10px] font-mono px-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                   {counts.todas}

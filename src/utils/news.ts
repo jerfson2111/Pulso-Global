@@ -14,6 +14,26 @@ export function sortNoticias(noticias: NoticiaEntry[]): NoticiaEntry[] {
 }
 
 /**
+ * Ordenação especial para a aba "Últimas":
+ * Mantém as notícias mais recentes no topo, mas dá impulso editorial para matérias
+ * quentes de grande impacto ("urgente" +6h, "alto" +3h) para que sempre fiquem em cima.
+ */
+export function sortUltimasQuentes(noticias: NoticiaEntry[]): NoticiaEntry[] {
+  const boostMs = (impacto: NoticiaEntry['data']['impacto']) =>
+    impacto === 'urgente'
+      ? 6 * 60 * 60 * 1000
+      : impacto === 'alto'
+        ? 3 * 60 * 60 * 1000
+        : 0;
+
+  return [...noticias].sort((a, b) => {
+    const scoreA = a.data.data_publicacao.getTime() + boostMs(a.data.impacto);
+    const scoreB = b.data.data_publicacao.getTime() + boostMs(b.data.impacto);
+    return scoreB - scoreA;
+  });
+}
+
+/**
  * Seleciona a notícia Hero principal e as 3 secundárias de maior impacto
  * sempre priorizando as notícias mais recentes (evitando que matérias antigas fiquem presas no topo).
  */

@@ -15,10 +15,10 @@ import {
   countByEditoria,
   formatRelativeDate,
   selectHeroNoticias,
-  sortNoticias,
+  sortUltimasQuentes,
 } from '../utils/news';
 
-const allNoticias = sortNoticias(await getCollection('noticias'));
+const allNoticias = sortUltimasQuentes(await getCollection('noticias'));
 const countsByEd = countByEditoria(allNoticias);
 const counts = {
   todas: allNoticias.length,
@@ -213,13 +213,13 @@ const editoriaMetaJson = JSON.stringify(
             id="feed-heading"
             class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight"
           >
-            Últimos Briefings
+            Últimas Quentes
           </h2>
           <p
             id="feed-subtitle"
             class="mt-1 text-sm text-slate-600 dark:text-slate-400"
           >
-            Todas as editorias em ordem cronológica • {allNoticias.length} matérias
+            Notícias mais recentes e de maior impacto global • {allNoticias.length} matérias
           </p>
         </div>
 
@@ -437,9 +437,9 @@ const editoriaMetaJson = JSON.stringify(
           editoriaLink.classList.remove('inline-flex');
         }
       } else if (activeTab === 'todas') {
-        if (feedHeading) feedHeading.textContent = 'Últimos Briefings';
+        if (feedHeading) feedHeading.textContent = 'Últimas Quentes';
         if (feedSubtitle)
-          feedSubtitle.textContent = `Todas as editorias em ordem cronológica • ${visibleCount} matérias`;
+          feedSubtitle.textContent = `Notícias mais recentes e de maior impacto global • ${visibleCount} matérias`;
         if (editoriaLink) {
           editoriaLink.classList.add('hidden');
           editoriaLink.classList.remove('inline-flex');
