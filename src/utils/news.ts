@@ -34,6 +34,39 @@ export function sortUltimasQuentes(noticias: NoticiaEntry[]): NoticiaEntry[] {
 }
 
 /**
+ * Monta a vitrine limpa da Página Inicial:
+ * - Mantém todas as notícias antigas vivas nas rotas /noticia/* e /editoria/* (SEO intacto),
+ * - Mas na Home carrega apenas até 8 matérias mais recentes por editoria,
+ *   garantindo uma capa sempre leve, atualizada e sem acúmulo de dias antigos.
+ */
+export function selectHomeFeedNoticias(
+  noticias: NoticiaEntry[],
+  maxPerEditoria = 8
+): NoticiaEntry[] {
+  const ordered = sortUltimasQuentes(noticias);
+  const perEdCount: Record<EditoriaSlug, number> = {
+    ia: 0,
+    tecnologia: 0,
+    ciberseguranca: 0,
+    mercados: 0,
+    geopolitica: 0,
+    mundo: 0,
+    esportes: 0,
+    astronomia: 0,
+  };
+
+  const selected: NoticiaEntry[] = [];
+  for (const item of ordered) {
+    const ed = item.data.editoria;
+    if (perEdCount[ed] < maxPerEditoria) {
+      selected.push(item);
+      perEdCount[ed]++;
+    }
+  }
+  return selected;
+}
+
+/**
  * Seleciona a notícia Hero principal e as 3 secundárias de maior impacto
  * sempre priorizando as notícias mais recentes (evitando que matérias antigas fiquem presas no topo).
  */

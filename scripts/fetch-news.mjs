@@ -85,6 +85,34 @@ function normalizeText(str = '') {
     .trim();
 }
 
+const STOPWORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'after', 'over', 'into', 'about', 'says', 'will', 'new', 'more', 'than',
+  'com', 'para', 'por', 'uma', 'dos', 'das', 'que', 'apos', 'sobre', 'como', 'mais', 'nao', 'sua', 'seu', 'pelo', 'pela', 'nos', 'nas',
+]);
+
+function extractKeywords(str = '') {
+  return new Set(
+    normalizeText(str)
+      .split(' ')
+      .filter((w) => w.length >= 4 && !STOPWORDS.has(w))
+  );
+}
+
+/**
+ * Evita publicar várias matérias sobre o mesmo fato vindas de veículos diferentes.
+ */
+function isSimilarTitle(titleA, titleB) {
+  const a = extractKeywords(titleA);
+  const b = extractKeywords(titleB);
+  if (a.size < 3 || b.size < 3) return false;
+  let overlap = 0;
+  for (const w of a) {
+    if (b.has(w)) overlap++;
+  }
+  const ratio = overlap / Math.min(a.size, b.size);
+  return overlap >= 3 && ratio >= 0.55;
+}
+
 function slugify(str = '') {
   return normalizeText(str)
     .replace(/\s+/g, '-')
@@ -192,7 +220,8 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
       if (
         existingHashes.has(urlHash) ||
         existingTitles.has(normTitle) ||
-        seenInRun.has(urlHash)
+        seenInRun.has(urlHash) ||
+        candidates.some((c) => isSimilarTitle(c.titulo_original, rawTitle))
       ) {
         continue;
       }

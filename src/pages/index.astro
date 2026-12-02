@@ -15,17 +15,22 @@ import {
   countByEditoria,
   formatRelativeDate,
   selectHeroNoticias,
+  selectHomeFeedNoticias,
   sortUltimasQuentes,
 } from '../utils/news';
 
 const allNoticias = sortUltimasQuentes(await getCollection('noticias'));
-const countsByEd = countByEditoria(allNoticias);
+const homeNoticias = selectHomeFeedNoticias(allNoticias, 8);
+const MAX_ULTIMAS_HOME = 24;
+
+const countsByEdAll = countByEditoria(allNoticias);
+const countsByEdHome = countByEditoria(homeNoticias);
 const counts = {
-  todas: allNoticias.length,
-  ...countsByEd,
+  todas: Math.min(homeNoticias.length, MAX_ULTIMAS_HOME),
+  ...countsByEdHome,
 };
 
-const { principal, secundarias } = selectHeroNoticias(allNoticias);
+const { principal, secundarias } = selectHeroNoticias(homeNoticias);
 
 const editoriaMetaJson = JSON.stringify(
   EDITORIAS.reduce(
@@ -219,7 +224,7 @@ const editoriaMetaJson = JSON.stringify(
             id="feed-subtitle"
             class="mt-1 text-sm text-slate-600 dark:text-slate-400"
           >
-            Notícias mais recentes e de maior impacto global • {allNoticias.length} matérias
+            Notícias mais recentes e de maior impacto global • {counts.todas} destaques quentes
           </p>
         </div>
 
@@ -247,7 +252,7 @@ const editoriaMetaJson = JSON.stringify(
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
         {
-          allNoticias.map((noticia, idx) => (
+          homeNoticias.map((noticia, idx) => (
             <>
               <NewsCard noticia={noticia} />
               {idx === 7 && (
@@ -315,7 +320,7 @@ const editoriaMetaJson = JSON.stringify(
                     {ed.nome}
                   </h3>
                   <span class="text-[11px] font-mono text-slate-400">
-                    ({countsByEd[ed.slug]})
+                    ({countsByEdAll[ed.slug]})
                   </span>
                 </div>
                 <p class="mt-1 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
@@ -402,14 +407,17 @@ const editoriaMetaJson = JSON.stringify(
     function applyFilter() {
       const q = searchQuery.trim().toLowerCase();
       let visibleCount = 0;
+      const MAX_ULTIMAS = 24;
 
       cards.forEach(function (card) {
         const cardEd = card.getAttribute('data-editoria');
         const cardSearch = card.getAttribute('data-search') || '';
         const matchesTab = activeTab === 'todas' || cardEd === activeTab;
         const matchesSearch = !q || cardSearch.includes(q);
+        const withinUltimasCap =
+          activeTab !== 'todas' || q || visibleCount < MAX_ULTIMAS;
 
-        if (matchesTab && matchesSearch) {
+        if (matchesTab && matchesSearch && withinUltimasCap) {
           card.classList.remove('hidden');
           visibleCount++;
         } else {
