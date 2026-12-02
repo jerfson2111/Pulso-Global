@@ -164,13 +164,13 @@ export const EDITORIAS: EditoriaConfig[] = [
   },
   {
     slug: 'astronomia',
-    nome: 'Astronomia & Espaço',
-    nomeCurto: 'Astronomia',
+    nome: 'Astro Política & Espaço',
+    nomeCurto: 'Astro Política',
     descricao:
-      'Exploração espacial, foguetes e lançamentos (SpaceX, NASA, programa espacial da China, Blue Origin), telescópios e descobertas cósmicas.',
-    seoTitle: 'Astronomia & Espaço — Foguetes, SpaceX, China, NASA e Universo',
+      'Astronomia, corrida espacial e astropolítica: foguetes e lançamentos (SpaceX, NASA, China/CNSA), militarização da órbita, satélites estratégicos e descobertas do universo.',
+    seoTitle: 'Astro Política & Espaço — Astronomia, Foguetes, SpaceX, China e Corrida Espacial',
     seoDescription:
-      'Notícias reais sobre astronomia, lançamentos de foguetes da SpaceX, programa espacial chinês (CNSA), missões da NASA e descobertas do universo.',
+      'Notícias reais sobre astropolítica, corrida espacial entre potências, lançamentos de foguetes da SpaceX e China, missões da NASA, defesa orbital e astronomia.',
     accentHex: '#0891B2',
     accentSecondaryHex: '#22D3EE',
     badgeClass:

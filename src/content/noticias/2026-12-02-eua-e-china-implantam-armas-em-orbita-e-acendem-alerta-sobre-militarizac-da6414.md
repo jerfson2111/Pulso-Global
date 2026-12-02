@@ -1,7 +1,7 @@
 ---
 titulo: "EUA e China implantam armas em órbita e acendem alerta sobre militarização do espaço"
 subtitulo: "Movimentos recentes de grandes potências em direção à militarização espacial geram preocupações globais."
-editoria: "geopolitica"
+editoria: "astronomia"
 impacto: "urgente"
 data_publicacao: "2026-12-02T16:01:06.000Z"
 tempo_leitura: 3
