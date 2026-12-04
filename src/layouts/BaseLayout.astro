@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { siteConfig, type EditoriaSlug } from '../config/siteConfig';
+import { BUILD_VERSION } from '../utils/buildVersion';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -14,6 +15,7 @@ interface Props {
   section?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   isHome?: boolean;
+  enableAutoRefresh?: boolean;
   activeTab?: 'todas' | EditoriaSlug;
   counts?: {
     todas: number;
@@ -30,6 +32,7 @@ const {
   section,
   jsonLd,
   isHome = false,
+  enableAutoRefresh = false,
   activeTab = 'todas',
   counts,
 } = Astro.props;
@@ -146,9 +149,74 @@ const structuredData = jsonLd || defaultWebsiteJsonLd;
 
   <body class="min-h-screen flex flex-col">
     <Header isHome={isHome} activeTab={activeTab} counts={counts} />
+
+    {/* Banner flutuante discreto quando surgem notícias novas enquanto o leitor está no meio da página */}
+    {
+      enableAutoRefresh && (
+        <button
+          id="live-update-toast"
+          type="button"
+          class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-lg border border-white/15 hover:scale-105 transition-transform cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-400 dark:bg-slate-950 animate-pulse" />
+          <span>Novas notícias disponíveis — Atualizar agora</span>
+        </button>
+      )
+    }
+
     <main class="flex-1 w-full">
       <slot />
     </main>
     <Footer />
+
+    {/* Atualização automática inteligente: só recarrega quando realmente há um novo build com notícias novas */}
+    {
+      enableAutoRefresh && (
+        <script is:inline define:vars={{ currentVersion: BUILD_VERSION }}>
+          (function () {
+            const CHECK_INTERVAL_MS = 2 * 60 * 1000; // Verifica a cada 2 minutos
+            const toast = document.getElementById('live-update-toast');
+            let hasUpdate = false;
+
+            if (toast) {
+              toast.addEventListener('click', function () {
+                window.location.reload();
+              });
+            }
+
+            async function checkForNewNews() {
+              if (document.hidden || hasUpdate) return;
+              try {
+                const res = await fetch('/version.json?t=' + Date.now(), {
+                  cache: 'no-store',
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.version && String(data.version) !== String(currentVersion)) {
+                  hasUpdate = true;
+                  const searchInput = document.getElementById('global-search-input');
+                  const isSearching =
+                    searchInput && searchInput.value.trim().length > 0;
+
+                  // Se o leitor está no topo da página e sem busca digitada, atualiza automaticamente sem F5
+                  if (window.scrollY < 160 && !isSearching) {
+                    window.location.reload();
+                  } else if (toast) {
+                    // Se está lendo mais abaixo, mostra botão discreto para não interromper a leitura
+                    toast.classList.remove('hidden');
+                    toast.classList.add('inline-flex');
+                  }
+                }
+              } catch (e) {}
+            }
+
+            setInterval(checkForNewNews, CHECK_INTERVAL_MS);
+            document.addEventListener('visibilitychange', function () {
+              if (!document.hidden) checkForNewNews();
+            });
+          })();
+        </script>
+      )
+    }
   </body>
 </html>

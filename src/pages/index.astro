@@ -51,7 +51,7 @@ const editoriaMetaJson = JSON.stringify(
 );
 ---
 
-<BaseLayout isHome={true} activeTab="todas" counts={counts}>
+<BaseLayout isHome={true} enableAutoRefresh={true} activeTab="todas" counts={counts}>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     {/* Slot de anúncio topo (ativo apenas quando ADS_ENABLED = true) */}
     <AdSlot
