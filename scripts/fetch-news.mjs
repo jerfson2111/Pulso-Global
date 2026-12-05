@@ -87,14 +87,24 @@ function normalizeText(str = '') {
 
 const STOPWORDS = new Set([
   'the', 'and', 'for', 'with', 'from', 'that', 'this', 'after', 'over', 'into', 'about', 'says', 'will', 'new', 'more', 'than',
-  'com', 'para', 'por', 'uma', 'dos', 'das', 'que', 'apos', 'sobre', 'como', 'mais', 'nao', 'sua', 'seu', 'pelo', 'pela', 'nos', 'nas',
+  'com', 'para', 'por', 'uma', 'dos', 'das', 'que', 'apos', 'sobre', 'como', 'mais', 'nao', 'sua', 'seu', 'pelo', 'pela', 'nos', 'nas', 'em', 'de', 'do', 'da', 'no', 'na', 'perto', 'proximidades', 'nova', 'novo', 'diz', 'afirma', 'segundo', 'entre', 'contra',
 ]);
 
 function extractKeywords(str = '') {
+  const cleaned = str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/([a-z])-(\d+)/g, '$1$2') // f-16 -> f16
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
   return new Set(
-    normalizeText(str)
+    cleaned
       .split(' ')
-      .filter((w) => w.length >= 4 && !STOPWORDS.has(w))
+      .map((w) => (w.length > 4 && w.startsWith('h') ? w.slice(1) : w)) // hormuz -> ormuz
+      .filter((w) => w.length >= 3 && !STOPWORDS.has(w))
   );
 }
 
@@ -104,13 +114,14 @@ function extractKeywords(str = '') {
 function isSimilarTitle(titleA, titleB) {
   const a = extractKeywords(titleA);
   const b = extractKeywords(titleB);
-  if (a.size < 3 || b.size < 3) return false;
+  if (a.size < 2 || b.size < 2) return false;
   let overlap = 0;
   for (const w of a) {
     if (b.has(w)) overlap++;
   }
-  const ratio = overlap / Math.min(a.size, b.size);
-  return overlap >= 3 && ratio >= 0.55;
+  const minSize = Math.min(a.size, b.size);
+  const ratio = overlap / minSize;
+  return (overlap >= 3 && ratio >= 0.45) || (minSize <= 4 && overlap >= 2 && ratio >= 0.6);
 }
 
 function slugify(str = '') {
@@ -141,12 +152,16 @@ function yamlString(value) {
  */
 async function loadExistingIndex() {
   await fs.mkdir(CONTENT_DIR, { recursive: true });
-  const files = await fs.readdir(CONTENT_DIR);
+  const files = (await fs.readdir(CONTENT_DIR))
+    .filter((f) => f.endsWith('.md'))
+    .sort()
+    .reverse(); // Mais recentes primeiro
+
   const existingHashes = new Set();
   const existingTitles = new Set();
+  const recentPublishedTitles = [];
 
   for (const file of files) {
-    if (!file.endsWith('.md')) continue;
     try {
       const content = await fs.readFile(path.join(CONTENT_DIR, file), 'utf8');
       const hashMatch = content.match(/^fonte_hash:\s*["']?([a-f0-9]+)["']?/m);
@@ -156,13 +171,19 @@ async function loadExistingIndex() {
       if (urlMatch) existingHashes.add(hashUrl(urlMatch[1]));
 
       const titleMatch = content.match(/^titulo:\s*["']?(.+?)["']?$/m);
-      if (titleMatch) existingTitles.add(normalizeText(titleMatch[1]));
+      if (titleMatch) {
+        const rawTitle = titleMatch[1].replace(/\\"/g, '"');
+        existingTitles.add(normalizeText(rawTitle));
+        if (recentPublishedTitles.length < 80) {
+          recentPublishedTitles.push(rawTitle);
+        }
+      }
     } catch {
       // Ignora arquivo ilegível
     }
   }
 
-  return { existingHashes, existingTitles };
+  return { existingHashes, existingTitles, recentPublishedTitles };
 }
 
 /**
@@ -275,17 +296,25 @@ async function collectRssItems(feeds, existingHashes, existingTitles) {
 }
 
 /**
- * Envia lote de até 10 notícias ao Google Gemini e exige JSON estrito.
+ * Envia lote de notícias ao Google Gemini e exige JSON estrito,
+ * bloqueando notícias repetidas comparando com os últimos títulos já publicados.
  */
-async function processBatchWithGemini(batch) {
+async function processBatchWithGemini(batch, recentPublishedTitles) {
   const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+
+  const recentListText = recentPublishedTitles
+    .slice(0, 60)
+    .map((t, i) => `${i + 1}. ${t}`)
+    .join('\n');
 
   const prompt = `Você é editor-chefe de um portal brasileiro de inteligência global chamado Pulso Global (estilo Bloomberg / Financial Times / TechCrunch em PT-BR).
 
-Abaixo está um array JSON com ${batch.length} notícias internacionais coletadas via RSS.
-Para CADA item, produza um objeto no array JSON de saída seguindo rigorosamente TODAS as regras:
+Abaixo estão:
+(A) Os títulos mais recentes que JÁ FORAM PUBLICADOS no portal;
+(B) Um array JSON com ${batch.length} notícias internacionais candidatas coletadas via RSS.
 
 REGRAS OBRIGATÓRIAS:
+0. REGRA ESTRITA ANTI-DUPLICAÇÃO: ANTES de gerar qualquer matéria, compare o fato/evento principal de cada item com a lista de TÍTULOS JÁ PUBLICADOS abaixo e com os outros itens deste mesmo lote. Se o MESMO fato ou evento já foi noticiado (mesmo vindo de outro veículo internacional ou escrito com palavras diferentes, ex: "Caça F-16 cai perto de Ormuz" vs "Caça F-16 cai em Hormuz"), OMITA esse item do array "noticias" de saída! Nunca repita o mesmo assunto.
 1. Escreva 100% em português do Brasil (PT-BR) com tom jornalístico profissional, claro, direto e impessoal.
 2. REGRA ESTRITA ANTI-ALUCINAÇÃO: Baseie-se APENAS nas informações contidas em "titulo_original" e "descricao_original". NÃO invente números, percentuais, datas, nomes de executivos, falas ou estatísticas que não estejam explicitamente nos dados fornecidos.
 3. Classifique "editoria" obrigatoriamente em UMA destas 8 opções exatas: "ia", "tecnologia", "ciberseguranca", "mercados", "geopolitica", "mundo", "esportes", "astronomia" (use "astronomia" para astronomia, foguetes, lançamentos da SpaceX/NASA/China e também para astropolítica, corrida espacial, satélites estratégicos e militarização da órbita).
@@ -307,7 +336,10 @@ REGRAS OBRIGATÓRIAS:
 Retorne EXCLUSIVAMENTE um JSON válido no formato:
 { "noticias": [ ... ] }
 
-ITENS DE ENTRADA:
+TÍTULOS JÁ PUBLICADOS RECENTEMENTE (NÃO REPETIR ESTES ASSUNTOS):
+${recentListText}
+
+ITENS CANDIDATOS DE ENTRADA:
 ${JSON.stringify(batch, null, 2)}`;
 
   const response = await ai.models.generateContent({
@@ -333,14 +365,23 @@ ${JSON.stringify(batch, null, 2)}`;
 }
 
 /**
- * Grava cada notícia processada como arquivo Markdown em src/content/noticias/.
+ * Grava cada notícia processada como arquivo Markdown em src/content/noticias/,
+ * aplicando uma segunda barreira anti-duplicação em português antes de salvar.
  */
-async function saveNoticiasAsMarkdown(generatedList, batchById) {
+async function saveNoticiasAsMarkdown(generatedList, batchById, recentPublishedTitles) {
   let savedCount = 0;
+  const knownTitles = [...recentPublishedTitles];
 
   for (const item of generatedList) {
     const source = batchById.get(item.id);
-    if (!source) continue;
+    if (!source || !item.titulo) continue;
+
+    // Camada 2: bloqueia se o título em português for muito parecido com alguma matéria já publicada
+    if (knownTitles.some((t) => isSimilarTitle(t, item.titulo))) {
+      console.log(`[DUPLICADA BLOQUEADA] "${item.titulo}" (assunto já publicado).`);
+      continue;
+    }
+    knownTitles.push(item.titulo);
 
     const editoria = VALID_EDITORIAS.has(item.editoria)
       ? item.editoria
@@ -411,25 +452,30 @@ async function main() {
   const feedsRaw = await fs.readFile(FEEDS_PATH, 'utf8');
   const feeds = JSON.parse(feedsRaw);
 
-  const { existingHashes, existingTitles } = await loadExistingIndex();
+  const { existingHashes, existingTitles, recentPublishedTitles } =
+    await loadExistingIndex();
   console.log(
-    `[INDEX] ${existingHashes.size} hashes e ${existingTitles.size} títulos já existentes.`
+    `[INDEX] ${existingHashes.size} hashes, ${existingTitles.size} títulos e ${recentPublishedTitles.length} recentes carregados.`
   );
 
   const batch = await collectRssItems(feeds, existingHashes, existingTitles);
 
   if (batch.length === 0) {
     console.log('[INFO] Nenhuma notícia inédita encontrada nesta execução.');
-    return;
+    process.exit(0);
   }
 
   console.log(
     `[IA] Enviando lote de ${batch.length} notícias inéditas para ${GEMINI_MODEL}...`
   );
-  const generated = await processBatchWithGemini(batch);
+  const generated = await processBatchWithGemini(batch, recentPublishedTitles);
 
   const batchById = new Map(batch.map((item) => [item.id, item]));
-  const saved = await saveNoticiasAsMarkdown(generated, batchById);
+  const saved = await saveNoticiasAsMarkdown(
+    generated,
+    batchById,
+    recentPublishedTitles
+  );
 
   console.log(`[CONCLUÍDO] ${saved} novas matérias salvas em src/content/noticias/.`);
   process.exit(0);

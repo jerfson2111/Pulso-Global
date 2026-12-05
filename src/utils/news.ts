@@ -33,11 +33,52 @@ export function sortUltimasQuentes(noticias: NoticiaEntry[]): NoticiaEntry[] {
   });
 }
 
+const PT_STOPWORDS = new Set([
+  'com', 'para', 'por', 'uma', 'dos', 'das', 'que', 'apos', 'sobre', 'como',
+  'mais', 'nao', 'sua', 'seu', 'pelo', 'pela', 'nos', 'nas', 'perto',
+  'proximidades', 'nova', 'novo', 'diz', 'afirma', 'segundo', 'entre', 'contra',
+  'forca', 'aerea', 'estados', 'unidos', 'apos', 'durante', 'pode', 'podem',
+]);
+
+function extractPtKeywords(str: string): Set<string> {
+  const cleaned = str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/([a-z])-(\d+)/g, '$1$2')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return new Set(
+    cleaned
+      .split(' ')
+      .map((w) => (w.length > 4 && w.startsWith('h') ? w.slice(1) : w))
+      .filter((w) => w.length >= 3 && !PT_STOPWORDS.has(w))
+  );
+}
+
+/**
+ * Detecta se dois títulos em português tratam do mesmo fato/evento.
+ */
+export function isSimilarPtTitle(titleA: string, titleB: string): boolean {
+  const a = extractPtKeywords(titleA);
+  const b = extractPtKeywords(titleB);
+  if (a.size < 2 || b.size < 2) return false;
+  let overlap = 0;
+  for (const w of a) {
+    if (b.has(w)) overlap++;
+  }
+  const minSize = Math.min(a.size, b.size);
+  const ratio = overlap / minSize;
+  return (overlap >= 3 && ratio >= 0.45) || (minSize <= 4 && overlap >= 2 && ratio >= 0.6);
+}
+
 /**
  * Monta a vitrine limpa da Página Inicial:
  * - Mantém todas as notícias antigas vivas nas rotas /noticia/* e /editoria/* (SEO intacto),
- * - Mas na Home carrega apenas até 8 matérias mais recentes por editoria,
- *   garantindo uma capa sempre leve, atualizada e sem acúmulo de dias antigos.
+ * - Mas na Home carrega apenas até 8 matérias mais recentes por editoria
+ *   e elimina automaticamente notícias repetidas sobre o mesmo evento.
  */
 export function selectHomeFeedNoticias(
   noticias: NoticiaEntry[],
@@ -58,10 +99,13 @@ export function selectHomeFeedNoticias(
   const selected: NoticiaEntry[] = [];
   for (const item of ordered) {
     const ed = item.data.editoria;
-    if (perEdCount[ed] < maxPerEditoria) {
-      selected.push(item);
-      perEdCount[ed]++;
+    if (perEdCount[ed] >= maxPerEditoria) continue;
+    // Bloqueia notícias repetidas sobre o mesmo evento na vitrine da Home
+    if (selected.some((s) => isSimilarPtTitle(s.data.titulo, item.data.titulo))) {
+      continue;
     }
+    selected.push(item);
+    perEdCount[ed]++;
   }
   return selected;
 }
