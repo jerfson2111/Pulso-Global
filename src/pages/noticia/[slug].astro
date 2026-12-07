@@ -61,7 +61,12 @@ const paragrafosImporta = splitParagraphs(data.por_que_importa);
 const baseUrl = (Astro.site?.toString() || siteConfig.url).replace(/\/$/, '');
 const articleUrl = `${baseUrl}/noticia/${id}`;
 const coverImageUrl =
-  data.imagem_url || selectEditorialPhoto(data.editoria, data.titulo).url;
+  data.imagem_url ||
+  selectEditorialPhoto(
+    data.editoria,
+    data.titulo,
+    `${data.fonte_nome} ${data.resumo_curto} ${(data.tags || []).join(' ')}`
+  ).url;
 
 // Schema JSON-LD NewsArticle + BreadcrumbList (SEO Técnico / Google Discover)
 const jsonLd = [

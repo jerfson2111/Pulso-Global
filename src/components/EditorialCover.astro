@@ -23,7 +23,9 @@ const {
 } = Astro.props;
 
 const cfg = EDITORIA_MAP[editoria];
-const autoPhoto = !imagemUrl ? selectEditorialPhoto(editoria, titulo) : null;
+const autoPhoto = !imagemUrl
+  ? selectEditorialPhoto(editoria, titulo, fonteNome || '')
+  : null;
 const resolvedImageUrl = imagemUrl || autoPhoto?.url;
 const resolvedCredit = imagemCredito || autoPhoto?.credit;
 

@@ -14,23 +14,53 @@ const p = (id: string): EditorialPhoto => ({
  * Banco curado com 76 fotos reais livres de direitos (Unsplash License — todas validadas HTTP 200).
  * Otimizadas em 1200px de largura para Core Web Vitals e Google Discover.
  */
-const KEYWORD_PHOTOS: Array<{ keywords: string[]; photos: EditorialPhoto[] }> = [
+const KEYWORD_PHOTOS: Array<{
+  keywords: string[];
+  photos: EditorialPhoto[];
+  /** Quando true, nunca mistura com fotos de outros esportes/editorias */
+  strict?: boolean;
+}> = [
   {
-    keywords: ['formula 1', 'f1', 'gp ', 'grande premio', 'ferrari', 'mercedes', 'verstappen', 'hamilton', 'antonelli', 'leclerc', 'norris', 'lusail', 'abu dhabi', 'daytona', 'mclaren', 'red bull', 'cadillac'],
-    photos: [
-      p('1541447271487-09612b3f49f7'),
-      p('1568605117036-5fe5e7bab0b7'),
+    strict: true,
+    keywords: [
+      'motogp', 'moto2', 'moto3', 'motociclismo', 'crash.net motogp', 'motorsport.com motogp',
+      'marquez', 'valentino rossi', 'rossi', 'bezzecchi', 'aprilia', 'ducati', 'yamaha',
+      'ktm', 'bagnaia', 'jorge martin', 'acosta', 'quartararo', 'valencia',
     ],
-  },
-  {
-    keywords: ['motogp', 'moto ', 'motociclismo', 'marquez', 'bezzecchi', 'aprilia', 'ducati', 'acosta', 'valencia'],
     photos: [
       p('1558981806-ec527fa84c39'),
       p('1568772585407-9361f9bf3a87'),
+      p('1558981403-c5f9899a28bc'),
+      p('1558981285-6f0c94958bb6'),
+      p('1558980664-769d59546b3d'),
+      p('1558980394-4c7c9299fe96'),
     ],
   },
   {
-    keywords: ['futebol', 'premier league', 'champions', 'la liga', 'arsenal', 'real madrid', 'barcelona', 'liverpool', 'manchester', 'celtic', 'leeds', 'var', 'pochettino', 'chelsea', 'neymar', 'selecao', 'bruno fernandes'],
+    strict: true,
+    keywords: [
+      'formula 1', 'f1', 'autosport f1', 'espn f1', 'motorsport.com f1', 'bbc sport formula 1',
+      'gp ', 'grande premio', 'ferrari', 'mercedes', 'verstappen', 'hamilton', 'antonelli',
+      'leclerc', 'norris', 'lusail', 'abu dhabi', 'daytona', 'nurburgring', 'mclaren',
+      'red bull', 'cadillac', 'toto wolff', 'vasseur', 'piastri', 'russell',
+    ],
+    photos: [
+      p('1541447271487-09612b3f49f7'),
+      p('1568605117036-5fe5e7bab0b7'),
+      p('1503376780353-7e6692767b70'),
+      p('1552519507-da3b142c6e3d'),
+      p('1511919884226-fd3cad34687c'),
+      p('1504215680853-026ed2a45def'),
+    ],
+  },
+  {
+    strict: true,
+    keywords: [
+      'futebol', 'soccer', 'football', 'bbc sport football', 'espn soccer', 'sky sports football',
+      'premier league', 'champions league', 'la liga', 'arsenal', 'real madrid', 'barcelona',
+      'liverpool', 'manchester', 'celtic', 'leeds', 'var', 'pochettino', 'chelsea', 'neymar',
+      'selecao', 'bruno fernandes', 'richarlison', 'mbappe', 'vinicius', 'raphinha', 'efl',
+    ],
     photos: [
       p('1522778119026-d647f0596c20'),
       p('1574629810360-7efbbe195018'),
@@ -213,42 +243,67 @@ function simpleHash(str: string): number {
   return h;
 }
 
-function getCandidatePhotos(editoria: EditoriaSlug, titulo: string): EditorialPhoto[] {
-  const norm = titulo
+function getCandidatePhotos(
+  editoria: EditoriaSlug,
+  titulo: string,
+  extraContext = ''
+): { candidates: EditorialPhoto[]; strict: boolean } {
+  const norm = `${titulo} ${extraContext}`
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
+  // Primeiro verifica grupos estritos (ex: MotoGP nunca mistura com Futebol ou F1)
+  for (const group of KEYWORD_PHOTOS) {
+    if (group.strict && group.keywords.some((kw) => norm.includes(kw))) {
+      return { candidates: group.photos, strict: true };
+    }
+  }
+
   const candidates: EditorialPhoto[] = [];
   for (const group of KEYWORD_PHOTOS) {
-    if (group.keywords.some((kw) => norm.includes(kw))) {
+    if (!group.strict && group.keywords.some((kw) => norm.includes(kw))) {
       candidates.push(...group.photos);
     }
   }
   candidates.push(...(EDITORIA_PHOTOS[editoria] || EDITORIA_PHOTOS.mundo));
 
   // Remove duplicatas preservando a ordem de relevância
-  return Array.from(new Map(candidates.map((c) => [c.url, c])).values());
+  return {
+    candidates: Array.from(new Map(candidates.map((c) => [c.url, c])).values()),
+    strict: false,
+  };
 }
 
 /**
- * Seleciona automaticamente uma foto livre de direitos (Unsplash) coerente com o título e editoria.
+ * Seleciona automaticamente uma foto livre de direitos (Unsplash) coerente com o título, fonte e editoria.
  */
 export function selectEditorialPhoto(
   editoria: EditoriaSlug,
-  titulo: string
+  titulo: string,
+  extraContext = ''
 ): EditorialPhoto {
-  const candidates = getCandidatePhotos(editoria, titulo);
+  const { candidates } = getCandidatePhotos(editoria, titulo, extraContext);
   const hash = simpleHash(titulo);
   return candidates[hash % candidates.length];
 }
 
 /**
  * Atribui fotos ÚNICAS (sem repetição visual) para uma lista de notícias exibidas juntas
- * na Home ou em uma página de editoria.
+ * na Home ou em uma página de editoria, respeitando subtemas estritos (MotoGP, F1, Futebol).
  */
 export function assignUniqueEditorialPhotos(
-  items: Array<{ id: string; data: { editoria: EditoriaSlug; titulo: string; imagem_url?: string } }>
+  items: Array<{
+    id: string;
+    data: {
+      editoria: EditoriaSlug;
+      titulo: string;
+      fonte_nome?: string;
+      resumo_curto?: string;
+      tags?: string[];
+      imagem_url?: string;
+    };
+  }>
 ): Map<string, string> {
   const result = new Map<string, string>();
   const usedUrls = new Set<string>();
@@ -260,10 +315,20 @@ export function assignUniqueEditorialPhotos(
       continue;
     }
 
-    const candidates = getCandidatePhotos(item.data.editoria, item.data.titulo);
+    const extra = [
+      item.data.fonte_nome || '',
+      item.data.resumo_curto || '',
+      ...(item.data.tags || []),
+    ].join(' ');
+
+    const { candidates, strict } = getCandidatePhotos(
+      item.data.editoria,
+      item.data.titulo,
+      extra
+    );
     const hash = simpleHash(item.data.titulo);
 
-    // Tenta primeiro uma foto ainda não usada dentre as mais relevantes para o tema/editoria
+    // Tenta primeiro uma foto ainda não usada dentre as relevantes
     let chosen: EditorialPhoto | undefined;
     for (let offset = 0; offset < candidates.length; offset++) {
       const candidate = candidates[(hash + offset) % candidates.length];
@@ -273,8 +338,8 @@ export function assignUniqueEditorialPhotos(
       }
     }
 
-    // Se todas da editoria já foram usadas na mesma vitrine, escolhe uma inédita do pool global
-    if (!chosen) {
+    // Só recorre ao pool global se NÃO for um subtema estrito (para nunca pôr bola em MotoGP!)
+    if (!chosen && !strict) {
       for (let offset = 0; offset < ALL_UNIQUE_PHOTOS.length; offset++) {
         const candidate = ALL_UNIQUE_PHOTOS[(hash + offset) % ALL_UNIQUE_PHOTOS.length];
         if (!usedUrls.has(candidate.url)) {
