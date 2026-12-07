@@ -9,6 +9,7 @@ import {
   siteConfig,
   type EditoriaConfig,
 } from '../../config/siteConfig';
+import { assignUniqueEditorialPhotos } from '../../config/editorialPhotos';
 import { countByEditoria, sortNoticias } from '../../utils/news';
 
 export async function getStaticPaths() {
@@ -33,6 +34,7 @@ const counts = {
 const editoriaNoticias = allNoticias.filter(
   (n) => n.data.editoria === editoria.slug
 );
+const editoriaPhotoMap = assignUniqueEditorialPhotos(editoriaNoticias);
 
 const baseUrl = (Astro.site?.toString() || siteConfig.url).replace(/\/$/, '');
 const jsonLd = {
@@ -98,7 +100,10 @@ const jsonLd = {
       editoriaNoticias.length > 0 ? (
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {editoriaNoticias.map((noticia) => (
-            <NewsCard noticia={noticia} />
+            <NewsCard
+              noticia={noticia}
+              coverImageUrl={editoriaPhotoMap.get(noticia.id)}
+            />
           ))}
         </div>
       ) : (

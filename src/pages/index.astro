@@ -11,6 +11,7 @@ import {
   IMPACT_CONFIG,
   siteConfig,
 } from '../config/siteConfig';
+import { assignUniqueEditorialPhotos } from '../config/editorialPhotos';
 import {
   countByEditoria,
   formatRelativeDate,
@@ -31,6 +32,7 @@ const counts = {
 };
 
 const { principal, secundarias } = selectHeroNoticias(homeNoticias);
+const homePhotoMap = assignUniqueEditorialPhotos(homeNoticias);
 
 const editoriaMetaJson = JSON.stringify(
   EDITORIAS.reduce(
@@ -89,8 +91,8 @@ const editoriaMetaJson = JSON.stringify(
                     editoria={principal.data.editoria}
                     titulo={principal.data.titulo}
                     fonteNome={principal.data.fonte_nome}
-                    imagemUrl={principal.data.imagem_url}
-                    imagemCredito={principal.data.imagem_credito}
+                    imagemUrl={homePhotoMap.get(principal.id) || principal.data.imagem_url}
+                    imagemCredito={principal.data.imagem_credito || 'Unsplash'}
                     size="hero"
                   />
                 </div>
@@ -254,7 +256,10 @@ const editoriaMetaJson = JSON.stringify(
         {
           homeNoticias.map((noticia, idx) => (
             <>
-              <NewsCard noticia={noticia} />
+              <NewsCard
+                noticia={noticia}
+                coverImageUrl={homePhotoMap.get(noticia.id)}
+              />
               {idx === 7 && (
                 <div class="sm:col-span-2 lg:col-span-4 ad-in-feed-wrapper">
                   <AdSlot

@@ -9,9 +9,10 @@ import EditorialCover from './EditorialCover.astro';
 interface Props {
   noticia: NoticiaEntry;
   showCover?: boolean;
+  coverImageUrl?: string;
 }
 
-const { noticia, showCover = true } = Astro.props;
+const { noticia, showCover = true, coverImageUrl } = Astro.props;
 const { data, id } = noticia;
 const editoriaCfg = EDITORIA_MAP[data.editoria];
 const impactCfg = IMPACT_CONFIG[data.impacto];
@@ -48,8 +49,8 @@ const searchIndex = [
             editoria={data.editoria}
             titulo={data.titulo}
             fonteNome={data.fonte_nome}
-            imagemUrl={data.imagem_url}
-            imagemCredito={data.imagem_credito}
+            imagemUrl={coverImageUrl || data.imagem_url}
+            imagemCredito={data.imagem_credito || 'Unsplash'}
             size="card"
           />
         </div>

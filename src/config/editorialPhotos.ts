@@ -5,116 +5,205 @@ export interface EditorialPhoto {
   credit: string;
 }
 
+const p = (id: string): EditorialPhoto => ({
+  url: `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=80`,
+  credit: 'Unsplash',
+});
+
 /**
- * Banco curado de fotos reais livres de direitos (Unsplash License — uso comercial permitido).
- * Todas otimizadas em 1200px de largura para alta performance e Google Discover.
+ * Banco curado com 76 fotos reais livres de direitos (Unsplash License — todas validadas HTTP 200).
+ * Otimizadas em 1200px de largura para Core Web Vitals e Google Discover.
  */
 const KEYWORD_PHOTOS: Array<{ keywords: string[]; photos: EditorialPhoto[] }> = [
   {
-    keywords: ['formula 1', 'f1', 'gp ', 'grande premio', 'ferrari', 'mercedes', 'verstappen', 'hamilton', 'antonelli', 'leclerc', 'norris', 'lusail', 'catar'],
+    keywords: ['formula 1', 'f1', 'gp ', 'grande premio', 'ferrari', 'mercedes', 'verstappen', 'hamilton', 'antonelli', 'leclerc', 'norris', 'lusail', 'abu dhabi', 'daytona', 'mclaren', 'red bull', 'cadillac'],
     photos: [
-      { url: 'https://images.unsplash.com/photo-1541447271487-09612b3f49f7?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      p('1541447271487-09612b3f49f7'),
+      p('1568605117036-5fe5e7bab0b7'),
     ],
   },
   {
-    keywords: ['motogp', 'moto ', 'marquez', 'bezzecchi', 'aprilia', 'ducati', 'acosta', 'valencia', 'sprint'],
+    keywords: ['motogp', 'moto ', 'motociclismo', 'marquez', 'bezzecchi', 'aprilia', 'ducati', 'acosta', 'valencia'],
     photos: [
-      { url: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      p('1558981806-ec527fa84c39'),
+      p('1568772585407-9361f9bf3a87'),
     ],
   },
   {
-    keywords: ['futebol', 'premier league', 'champions', 'la liga', 'arsenal', 'real madrid', 'barcelona', 'liverpool', 'manchester', 'celtic', 'leeds', 'var', 'pochettino'],
+    keywords: ['futebol', 'premier league', 'champions', 'la liga', 'arsenal', 'real madrid', 'barcelona', 'liverpool', 'manchester', 'celtic', 'leeds', 'var', 'pochettino', 'chelsea', 'neymar', 'selecao', 'bruno fernandes'],
     photos: [
-      { url: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      p('1522778119026-d647f0596c20'),
+      p('1574629810360-7efbbe195018'),
+      p('1517466787929-bc90951d0974'),
+      p('1431324155629-1a6deb1dec8d'),
+      p('1579952363873-27f3bade9f55'),
+      p('1511886929837-354d827aae26'),
     ],
   },
   {
-    keywords: ['spacex', 'starship', 'falcon', 'foguete', 'lancamento', 'cnsa', 'long march', 'blue origin', 'nasa', 'orbita', 'satelite', 'astronauta', 'lua', 'marte', 'telescopio', 'james webb', 'galaxia', 'asteroide', 'espaco', 'espaciais'],
+    keywords: ['spacex', 'starship', 'falcon', 'foguete', 'lancamento', 'cnsa', 'long march', 'blue origin', 'nasa', 'orbita', 'satelite', 'astronauta', 'lua', 'lunar', 'marte', 'artemis', 'orion', 'telescopio', 'james webb', 'galaxia', 'asteroide', 'espaco', 'espaciais', 'gaia', 'starlink'],
     photos: [
-      { url: 'https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      p('1517976487492-5750f3195933'),
+      p('1541185933-ef5d8ed016c2'),
+      p('1446776811953-b23d57bd21aa'),
+      p('1462331940025-496dfbfc7564'),
+      p('1454789548928-9efd52dc4031'),
+      p('1614728894747-a83421e2b9c9'),
+      p('1516849841032-87cbac4d88f7'),
+      p('1446776877081-d282a0f896e2'),
+      p('1504333638930-c8787321eee0'),
+      p('1419242902214-272b3f66ee7a'),
     ],
   },
   {
-    keywords: ['chip', 'semicondutor', 'nvidia', 'marvell', 'micron', 'tpu', 'gpu', 'hardware', 'silicio'],
+    keywords: ['bitcoin', 'cripto', 'xrp', 'ripple', 'binance', 'blockchain', 'ethereum'],
     photos: [
-      { url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      p('1518546305927-5a555bb7020d'),
+      p('1559526324-4b87b5e36e44'),
+      p('1611974789855-9c2a0a7236a3'),
     ],
   },
   {
-    keywords: ['petroleo', 'energia', 'ormuz', 'combustivel', 'eletrica', 'gas'],
+    keywords: ['chip', 'semicondutor', 'nvidia', 'tsmc', 'marvell', 'micron', 'tpu', 'gpu', 'hardware', 'silicio', 'fabrica'],
     photos: [
-      { url: 'https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      p('1518770660439-4636190af475'),
+      p('1591799264318-7e6ef8ddb7ea'),
+      p('1581091226825-a6a2a5aee158'),
+      p('1581092160607-ee22621dd758'),
     ],
   },
   {
-    keywords: ['clima', 'cop31', 'temperatura', 'aquecimento', 'ambiental', 'onu'],
+    keywords: ['petroleo', 'energia', 'ormuz', 'hormuz', 'combustivel', 'eletrica', 'gas', 'solar', 'eolica'],
     photos: [
-      { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-      { url: 'https://images.unsplash.com/photo-1569163139599-0f4517e36f51?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+      p('1513828583688-c52646db42da'),
+      p('1473341304170-971dccb5ac1e'),
+      p('1494412574643-ff11b0a5c1c3'),
+    ],
+  },
+  {
+    keywords: ['clima', 'cop31', 'temperatura', 'aquecimento', 'ambiental', 'calor', 'tempestade', 'el nino', 'incendio'],
+    photos: [
+      p('1470071459604-3b5ec3a7fe05'),
+      p('1569163139599-0f4517e36f51'),
+      p('1508873696983-2dfd5898f08b'),
+    ],
+  },
+  {
+    keywords: ['vacina', 'saude', 'fda', 'doenca', 'medica', 'cientista', 'hospital', 'cerebro', 'biologia'],
+    photos: [
+      p('1532187863486-abf9dbad1b69'),
+      p('1507413245164-6160d8298b31'),
     ],
   },
 ];
 
 const EDITORIA_PHOTOS: Record<EditoriaSlug, EditorialPhoto[]> = {
   ia: [
-    { url: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1676299081847-824916de030a?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1555255707-c07966088b7b?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1677442136019-21780ecad995'),
+    p('1620712943543-bcc4688e7485'),
+    p('1676299081847-824916de030a'),
+    p('1555255707-c07966088b7b'),
+    p('1684369175833-4b445ad6bfb5'),
+    p('1485827404703-89b55fcc595e'),
+    p('1535378917042-10a22c95931a'),
+    p('1507146426996-ef05306b995a'),
+    p('1526628953301-3e589a6a8b74'),
+    p('1504384308090-c894fdcc538d'),
   ],
   tecnologia: [
-    { url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1518770660439-4636190af475'),
+    p('1531297484001-80022131f5a1'),
+    p('1558494949-ef010cbdcc31'),
+    p('1519389950473-47ba0277781c'),
+    p('1591799264318-7e6ef8ddb7ea'),
+    p('1581091226825-a6a2a5aee158'),
+    p('1581092160607-ee22621dd758'),
+    p('1504384308090-c894fdcc538d'),
+    p('1544197150-b99a580bb7a8'),
+    p('1526628953301-3e589a6a8b74'),
   ],
   ciberseguranca: [
-    { url: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1550751827-4bd374c3f58b'),
+    p('1563986768609-322da13575f3'),
+    p('1526374965328-7f61d4dc18c5'),
+    p('1614064641938-3bbee52942c7'),
+    p('1510511459019-5dda7724fd87'),
+    p('1544197150-b99a580bb7a8'),
+    p('1504639725590-34d0984388bd'),
+    p('1555949963-ff9fe0c870eb'),
+    p('1526374870839-e155464bb9b2'),
+    p('1558494949-ef010cbdcc31'),
   ],
   mercados: [
-    { url: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1611974789855-9c2a0a7236a3'),
+    p('1590283603385-17ffb3a7f29f'),
+    p('1486406146926-c627a92ad1ab'),
+    p('1535320903710-d993d3d77d29'),
+    p('1518546305927-5a555bb7020d'),
+    p('1526304640581-d334cdbbf45e'),
+    p('1559526324-4b87b5e36e44'),
+    p('1460925895917-afdab827c52f'),
+    p('1579532537598-459ecdaf39cc'),
+    p('1554224155-6726b3ff858f'),
   ],
   geopolitica: [
-    { url: 'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1529107386315-e1a2ed48a620'),
+    p('1541872703-74c5e44368f9'),
+    p('1494412574643-ff11b0a5c1c3'),
+    p('1524661135-423995f22d0b'),
+    p('1513828583688-c52646db42da'),
+    p('1473341304170-971dccb5ac1e'),
+    p('1575320181282-9afab399332c'),
+    p('1523995462485-3d171b5c8fa9'),
+    p('1501167786227-4cba60f6d58f'),
+    p('1449824913935-59a10b8d2000'),
   ],
   mundo: [
-    { url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1502920514313-52581002a659?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1451187580459-43490279c0fa'),
+    p('1477959858617-67f85cf4f1df'),
+    p('1526778548025-fa2f459cd5c1'),
+    p('1502920514313-52581002a659'),
+    p('1470071459604-3b5ec3a7fe05'),
+    p('1569163139599-0f4517e36f51'),
+    p('1449824913935-59a10b8d2000'),
+    p('1519501025264-65ba15a82390'),
+    p('1532187863486-abf9dbad1b69'),
+    p('1507413245164-6160d8298b31'),
   ],
   esportes: [
-    { url: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1541447271487-09612b3f49f7?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1522778119026-d647f0596c20'),
+    p('1541447271487-09612b3f49f7'),
+    p('1558981806-ec527fa84c39'),
+    p('1574629810360-7efbbe195018'),
+    p('1568605117036-5fe5e7bab0b7'),
+    p('1568772585407-9361f9bf3a87'),
+    p('1517466787929-bc90951d0974'),
+    p('1431324155629-1a6deb1dec8d'),
+    p('1579952363873-27f3bade9f55'),
+    p('1511886929837-354d827aae26'),
   ],
   astronomia: [
-    { url: 'https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
-    { url: 'https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=1200&q=80', credit: 'Unsplash' },
+    p('1517976487492-5750f3195933'),
+    p('1541185933-ef5d8ed016c2'),
+    p('1446776811953-b23d57bd21aa'),
+    p('1462331940025-496dfbfc7564'),
+    p('1454789548928-9efd52dc4031'),
+    p('1614728894747-a83421e2b9c9'),
+    p('1516849841032-87cbac4d88f7'),
+    p('1446776877081-d282a0f896e2'),
+    p('1504333638930-c8787321eee0'),
+    p('1419242902214-272b3f66ee7a'),
   ],
 };
+
+// Pool global de fallback sem duplicatas para garantir 100% de diversidade visual
+const ALL_UNIQUE_PHOTOS: EditorialPhoto[] = Array.from(
+  new Map(
+    Object.values(EDITORIA_PHOTOS)
+      .flat()
+      .map((item) => [item.url, item])
+  ).values()
+);
 
 function simpleHash(str: string): number {
   let h = 0;
@@ -124,26 +213,81 @@ function simpleHash(str: string): number {
   return h;
 }
 
+function getCandidatePhotos(editoria: EditoriaSlug, titulo: string): EditorialPhoto[] {
+  const norm = titulo
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const candidates: EditorialPhoto[] = [];
+  for (const group of KEYWORD_PHOTOS) {
+    if (group.keywords.some((kw) => norm.includes(kw))) {
+      candidates.push(...group.photos);
+    }
+  }
+  candidates.push(...(EDITORIA_PHOTOS[editoria] || EDITORIA_PHOTOS.mundo));
+
+  // Remove duplicatas preservando a ordem de relevância
+  return Array.from(new Map(candidates.map((c) => [c.url, c])).values());
+}
+
 /**
  * Seleciona automaticamente uma foto livre de direitos (Unsplash) coerente com o título e editoria.
- * Usa hash determinístico do título para variar as fotos entre matérias da mesma aba.
  */
 export function selectEditorialPhoto(
   editoria: EditoriaSlug,
   titulo: string
 ): EditorialPhoto {
-  const norm = titulo
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-  const hash = simpleHash(norm);
+  const candidates = getCandidatePhotos(editoria, titulo);
+  const hash = simpleHash(titulo);
+  return candidates[hash % candidates.length];
+}
 
-  for (const group of KEYWORD_PHOTOS) {
-    if (group.keywords.some((kw) => norm.includes(kw))) {
-      return group.photos[hash % group.photos.length];
+/**
+ * Atribui fotos ÚNICAS (sem repetição visual) para uma lista de notícias exibidas juntas
+ * na Home ou em uma página de editoria.
+ */
+export function assignUniqueEditorialPhotos(
+  items: Array<{ id: string; data: { editoria: EditoriaSlug; titulo: string; imagem_url?: string } }>
+): Map<string, string> {
+  const result = new Map<string, string>();
+  const usedUrls = new Set<string>();
+
+  for (const item of items) {
+    if (item.data.imagem_url) {
+      result.set(item.id, item.data.imagem_url);
+      usedUrls.add(item.data.imagem_url);
+      continue;
     }
+
+    const candidates = getCandidatePhotos(item.data.editoria, item.data.titulo);
+    const hash = simpleHash(item.data.titulo);
+
+    // Tenta primeiro uma foto ainda não usada dentre as mais relevantes para o tema/editoria
+    let chosen: EditorialPhoto | undefined;
+    for (let offset = 0; offset < candidates.length; offset++) {
+      const candidate = candidates[(hash + offset) % candidates.length];
+      if (!usedUrls.has(candidate.url)) {
+        chosen = candidate;
+        break;
+      }
+    }
+
+    // Se todas da editoria já foram usadas na mesma vitrine, escolhe uma inédita do pool global
+    if (!chosen) {
+      for (let offset = 0; offset < ALL_UNIQUE_PHOTOS.length; offset++) {
+        const candidate = ALL_UNIQUE_PHOTOS[(hash + offset) % ALL_UNIQUE_PHOTOS.length];
+        if (!usedUrls.has(candidate.url)) {
+          chosen = candidate;
+          break;
+        }
+      }
+    }
+
+    const finalPhoto = chosen || candidates[hash % candidates.length];
+    result.set(item.id, finalPhoto.url);
+    usedUrls.add(finalPhoto.url);
   }
 
-  const list = EDITORIA_PHOTOS[editoria] || EDITORIA_PHOTOS.mundo;
-  return list[hash % list.length];
+  return result;
 }
