@@ -10,23 +10,23 @@ const p = (id: string): EditorialPhoto => ({
   credit: 'Unsplash',
 });
 
-/**
- * Banco curado com 76 fotos reais livres de direitos (Unsplash License — todas validadas HTTP 200).
- * Otimizadas em 1200px de largura para Core Web Vitals e Google Discover.
- */
-const KEYWORD_PHOTOS: Array<{
-  keywords: string[];
+interface SubthemeRule {
+  /** Se definido, só aplica essa regra para matérias dessas editorias */
+  onlyEditorias?: EditoriaSlug[];
+  /** Regex com borda de palavra (\b) para evitar falsos positivos (ex: "var" dentro de "elevar") */
+  pattern: RegExp;
   photos: EditorialPhoto[];
-  /** Quando true, nunca mistura com fotos de outros esportes/editorias */
-  strict?: boolean;
-}> = [
+}
+
+/**
+ * Regras temáticas estritas com bordas de palavra (\b).
+ * Garante que notícias de Geopolítica/Tecnologia NUNCA recebam fotos de Futebol/Esportes,
+ * e que MotoGP, F1 e Futebol nunca se misturem entre si.
+ */
+const SUBTHEME_RULES: SubthemeRule[] = [
   {
-    strict: true,
-    keywords: [
-      'motogp', 'moto2', 'moto3', 'motociclismo', 'crash.net motogp', 'motorsport.com motogp',
-      'marquez', 'valentino rossi', 'rossi', 'bezzecchi', 'aprilia', 'ducati', 'yamaha',
-      'ktm', 'bagnaia', 'jorge martin', 'acosta', 'quartararo', 'valencia',
-    ],
+    onlyEditorias: ['esportes'],
+    pattern: /\b(motogp|moto2|moto3|motociclismo|marquez|valentino rossi|rossi|bezzecchi|aprilia|ducati|yamaha|ktm|bagnaia|jorge martin|acosta|quartararo)\b/i,
     photos: [
       p('1558981806-ec527fa84c39'),
       p('1568772585407-9361f9bf3a87'),
@@ -37,13 +37,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    strict: true,
-    keywords: [
-      'formula 1', 'f1', 'autosport f1', 'espn f1', 'motorsport.com f1', 'bbc sport formula 1',
-      'gp ', 'grande premio', 'ferrari', 'mercedes', 'verstappen', 'hamilton', 'antonelli',
-      'leclerc', 'norris', 'lusail', 'abu dhabi', 'daytona', 'nurburgring', 'mclaren',
-      'red bull', 'cadillac', 'toto wolff', 'vasseur', 'piastri', 'russell',
-    ],
+    onlyEditorias: ['esportes'],
+    pattern: /\b(formula 1|f1|grande premio|gp de|gp do|ferrari|mercedes|verstappen|hamilton|antonelli|leclerc|norris|lusail|abu dhabi|daytona|nurburgring|mclaren|red bull|cadillac|toto wolff|vasseur|piastri|russell|autosport)\b/i,
     photos: [
       p('1541447271487-09612b3f49f7'),
       p('1568605117036-5fe5e7bab0b7'),
@@ -54,13 +49,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    strict: true,
-    keywords: [
-      'futebol', 'soccer', 'football', 'bbc sport football', 'espn soccer', 'sky sports football',
-      'premier league', 'champions league', 'la liga', 'arsenal', 'real madrid', 'barcelona',
-      'liverpool', 'manchester', 'celtic', 'leeds', 'var', 'pochettino', 'chelsea', 'neymar',
-      'selecao', 'bruno fernandes', 'richarlison', 'mbappe', 'vinicius', 'raphinha', 'efl',
-    ],
+    onlyEditorias: ['esportes'],
+    pattern: /\b(futebol|soccer|football|premier league|champions league|la liga|arsenal|real madrid|barcelona|liverpool|manchester|celtic|leeds|pochettino|chelsea|neymar|selecao|bruno fernandes|richarlison|mbappe|vinicius|raphinha|efl|var)\b/i,
     photos: [
       p('1522778119026-d647f0596c20'),
       p('1574629810360-7efbbe195018'),
@@ -71,7 +61,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    keywords: ['spacex', 'starship', 'falcon', 'foguete', 'lancamento', 'cnsa', 'long march', 'blue origin', 'nasa', 'orbita', 'satelite', 'astronauta', 'lua', 'lunar', 'marte', 'artemis', 'orion', 'telescopio', 'james webb', 'galaxia', 'asteroide', 'espaco', 'espaciais', 'gaia', 'starlink'],
+    onlyEditorias: ['astronomia', 'tecnologia', 'geopolitica'],
+    pattern: /\b(spacex|starship|falcon 9|foguete|lancamento espacial|cnsa|long march|blue origin|nasa|orbita|satelite|astronauta|lunar|marte|artemis|orion|telescopio|james webb|galaxia|asteroide|gaia|starlink)\b/i,
     photos: [
       p('1517976487492-5750f3195933'),
       p('1541185933-ef5d8ed016c2'),
@@ -86,7 +77,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    keywords: ['bitcoin', 'cripto', 'xrp', 'ripple', 'binance', 'blockchain', 'ethereum'],
+    onlyEditorias: ['mercados', 'tecnologia', 'ciberseguranca'],
+    pattern: /\b(bitcoin|cripto|criptomoeda|xrp|ripple|binance|blockchain|ethereum)\b/i,
     photos: [
       p('1518546305927-5a555bb7020d'),
       p('1559526324-4b87b5e36e44'),
@@ -94,7 +86,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    keywords: ['chip', 'semicondutor', 'nvidia', 'tsmc', 'marvell', 'micron', 'tpu', 'gpu', 'hardware', 'silicio', 'fabrica'],
+    onlyEditorias: ['tecnologia', 'ia', 'mercados'],
+    pattern: /\b(chip|chips|semicondutor|semicondutores|nvidia|tsmc|marvell|micron|tpu|gpu|silicio)\b/i,
     photos: [
       p('1518770660439-4636190af475'),
       p('1591799264318-7e6ef8ddb7ea'),
@@ -103,7 +96,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    keywords: ['petroleo', 'energia', 'ormuz', 'hormuz', 'combustivel', 'eletrica', 'gas', 'solar', 'eolica'],
+    onlyEditorias: ['geopolitica', 'mercados', 'mundo'],
+    pattern: /\b(petroleo|energia|ormuz|hormuz|combustivel|oleoduto|solar|eolica)\b/i,
     photos: [
       p('1513828583688-c52646db42da'),
       p('1473341304170-971dccb5ac1e'),
@@ -111,7 +105,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    keywords: ['clima', 'cop31', 'temperatura', 'aquecimento', 'ambiental', 'calor', 'tempestade', 'el nino', 'incendio'],
+    onlyEditorias: ['mundo', 'geopolitica'],
+    pattern: /\b(clima|climatica|cop31|aquecimento global|onda de calor|tempestade|el nino|incendio)\b/i,
     photos: [
       p('1470071459604-3b5ec3a7fe05'),
       p('1569163139599-0f4517e36f51'),
@@ -119,7 +114,8 @@ const KEYWORD_PHOTOS: Array<{
     ],
   },
   {
-    keywords: ['vacina', 'saude', 'fda', 'doenca', 'medica', 'cientista', 'hospital', 'cerebro', 'biologia'],
+    onlyEditorias: ['mundo', 'tecnologia'],
+    pattern: /\b(vacina|saude|fda|doenca|hospital|cientistas|biologia)\b/i,
     photos: [
       p('1532187863486-abf9dbad1b69'),
       p('1507413245164-6160d8298b31'),
@@ -207,10 +203,6 @@ const EDITORIA_PHOTOS: Record<EditoriaSlug, EditorialPhoto[]> = {
     p('1574629810360-7efbbe195018'),
     p('1568605117036-5fe5e7bab0b7'),
     p('1568772585407-9361f9bf3a87'),
-    p('1517466787929-bc90951d0974'),
-    p('1431324155629-1a6deb1dec8d'),
-    p('1579952363873-27f3bade9f55'),
-    p('1511886929837-354d827aae26'),
   ],
   astronomia: [
     p('1517976487492-5750f3195933'),
@@ -226,15 +218,6 @@ const EDITORIA_PHOTOS: Record<EditoriaSlug, EditorialPhoto[]> = {
   ],
 };
 
-// Pool global de fallback sem duplicatas para garantir 100% de diversidade visual
-const ALL_UNIQUE_PHOTOS: EditorialPhoto[] = Array.from(
-  new Map(
-    Object.values(EDITORIA_PHOTOS)
-      .flat()
-      .map((item) => [item.url, item])
-  ).values()
-);
-
 function simpleHash(str: string): number {
   let h = 0;
   for (let i = 0; i < str.length; i++) {
@@ -247,32 +230,35 @@ function getCandidatePhotos(
   editoria: EditoriaSlug,
   titulo: string,
   extraContext = ''
-): { candidates: EditorialPhoto[]; strict: boolean } {
+): EditorialPhoto[] {
   const norm = `${titulo} ${extraContext}`
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-  // Primeiro verifica grupos estritos (ex: MotoGP nunca mistura com Futebol ou F1)
-  for (const group of KEYWORD_PHOTOS) {
-    if (group.strict && group.keywords.some((kw) => norm.includes(kw))) {
-      return { candidates: group.photos, strict: true };
+  // Em Esportes, verifica estritamente a modalidade (MotoGP, F1 ou Futebol)
+  for (const rule of SUBTHEME_RULES) {
+    if (rule.onlyEditorias && !rule.onlyEditorias.includes(editoria)) {
+      continue;
+    }
+    if (rule.pattern.test(norm)) {
+      // Para esportes, retorna APENAS fotos daquela modalidade (nunca mistura)
+      if (editoria === 'esportes') {
+        return rule.photos;
+      }
+      // Para demais editorias, prioriza o subtema seguido apenas pela própria editoria
+      return Array.from(
+        new Map(
+          [...rule.photos, ...(EDITORIA_PHOTOS[editoria] || EDITORIA_PHOTOS.mundo)].map(
+            (c) => [c.url, c]
+          )
+        ).values()
+      );
     }
   }
 
-  const candidates: EditorialPhoto[] = [];
-  for (const group of KEYWORD_PHOTOS) {
-    if (!group.strict && group.keywords.some((kw) => norm.includes(kw))) {
-      candidates.push(...group.photos);
-    }
-  }
-  candidates.push(...(EDITORIA_PHOTOS[editoria] || EDITORIA_PHOTOS.mundo));
-
-  // Remove duplicatas preservando a ordem de relevância
-  return {
-    candidates: Array.from(new Map(candidates.map((c) => [c.url, c])).values()),
-    strict: false,
-  };
+  // Fallback estritamente dentro da própria editoria (NUNCA vaza para fotos de outra editoria!)
+  return EDITORIA_PHOTOS[editoria] || EDITORIA_PHOTOS.mundo;
 }
 
 /**
@@ -283,14 +269,13 @@ export function selectEditorialPhoto(
   titulo: string,
   extraContext = ''
 ): EditorialPhoto {
-  const { candidates } = getCandidatePhotos(editoria, titulo, extraContext);
+  const candidates = getCandidatePhotos(editoria, titulo, extraContext);
   const hash = simpleHash(titulo);
   return candidates[hash % candidates.length];
 }
 
 /**
- * Atribui fotos ÚNICAS (sem repetição visual) para uma lista de notícias exibidas juntas
- * na Home ou em uma página de editoria, respeitando subtemas estritos (MotoGP, F1, Futebol).
+ * Atribui fotos variadas SEM NUNCA misturar editorias incompatíveis (ex: nunca bola em Geopolítica/Tech).
  */
 export function assignUniqueEditorialPhotos(
   items: Array<{
@@ -321,31 +306,20 @@ export function assignUniqueEditorialPhotos(
       ...(item.data.tags || []),
     ].join(' ');
 
-    const { candidates, strict } = getCandidatePhotos(
+    const candidates = getCandidatePhotos(
       item.data.editoria,
       item.data.titulo,
       extra
     );
     const hash = simpleHash(item.data.titulo);
 
-    // Tenta primeiro uma foto ainda não usada dentre as relevantes
+    // Escolhe a primeira foto ainda não usada ESTRITAMENTE dentro dos candidatos daquela editoria/modalidade
     let chosen: EditorialPhoto | undefined;
     for (let offset = 0; offset < candidates.length; offset++) {
       const candidate = candidates[(hash + offset) % candidates.length];
       if (!usedUrls.has(candidate.url)) {
         chosen = candidate;
         break;
-      }
-    }
-
-    // Só recorre ao pool global se NÃO for um subtema estrito (para nunca pôr bola em MotoGP!)
-    if (!chosen && !strict) {
-      for (let offset = 0; offset < ALL_UNIQUE_PHOTOS.length; offset++) {
-        const candidate = ALL_UNIQUE_PHOTOS[(hash + offset) % ALL_UNIQUE_PHOTOS.length];
-        if (!usedUrls.has(candidate.url)) {
-          chosen = candidate;
-          break;
-        }
       }
     }
 
